@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="zh-Hant" data-theme="aether" data-mode="dark">
+<html lang="zh-Hant" data-theme="starry" data-mode="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="theme-color" content="#05071a" />
+<meta name="theme-color" content="#04081f" />
 <link rel="icon" href="data:," />
 <title>靜電現象</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -178,8 +178,8 @@
   transform: translate(-50%,-50%); border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   font-size: 9px; font-size: 10.5cqw; font-weight: 900; color: #fff; line-height: 1;
-  pointer-events: none;
-  transition: left .45s ease, top .45s ease;
+  pointer-events: none; opacity: 0;
+  transition: left .45s ease, top .45s ease, opacity .3s ease;
 }
 .escope .es-dot.p { background: radial-gradient(circle at 35% 30%, #ffb37a, #ea580c 72%); box-shadow: 0 0 6px rgba(249,115,22,.6); }
 .escope .es-dot.e { background: radial-gradient(circle at 35% 30%, #a5ecff, #0284c7 72%); box-shadow: 0 0 7px rgba(56,189,248,.7); }
@@ -254,17 +254,11 @@
   }
 
   /* ── 實驗台 ─────────────────────────────────────── */
+  /* 互動區不加框：與感應／接觸兩頁統一，物件直接在星空底上自由拖曳 */
   .tool-friction .stage {
     position: relative;
     flex: 1;
     min-height: 0;
-    border-radius: 26px;
-    border: 1px solid rgba(160, 180, 255, .18);
-    background:
-      radial-gradient(520px 380px at 78% 8%, rgba(124,58,237,.20), transparent 65%),
-      radial-gradient(460px 420px at 8% 96%, rgba(2,132,199,.16), transparent 65%),
-      linear-gradient(180deg, rgba(18,22,54,.72), rgba(7,10,32,.86));
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 18px 44px rgba(0,0,0,.45);
     overflow: hidden;
     touch-action: none;
   }
@@ -544,10 +538,10 @@
   .tool-contact .sphere.net-neg { box-shadow: inset 0 0 38px rgba(56,189,248,.42), 0 0 42px rgba(56,189,248,.38); }
   .tool-contact .sphere.net-pos { box-shadow: inset 0 0 38px rgba(251,146,60,.40), 0 0 42px rgba(249,115,22,.34); }
   .tool-contact .particle {
-    position: absolute; width: 25px; height: 25px; margin: -12.5px 0 0 -12.5px;
+    position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px;
     border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-size: 15px; font-weight: 800; color: #fff; line-height: 1;
+    font-size: 13.5px; font-weight: 800; color: #fff; line-height: 1;
     pointer-events: none;
   }
   .tool-contact .particle.proton {
@@ -704,7 +698,6 @@
   .tool-friction { --u: min(0.85dvh, 0.58vw, 10.5px); }
   .tool-friction .app { max-width: min(97vw, 1680px); padding: 6px 20px 10px; gap: 6px; }
   .tool-friction .switch button { min-height: 48px; font-size: clamp(16px, 1.5vw, 21px); }
-  .tool-friction .stage { border-radius: 30px; }
   .tool-friction #f-rod { width: calc(var(--u) * 15.5); height: calc(var(--u) * 52); }
   .tool-friction #f-rod .body { border-radius: calc(var(--u) * 3); }
   .tool-friction #f-rod.glass .body { border-radius: calc(var(--u) * 7.75); }
@@ -738,9 +731,9 @@
   .tool-contact .label { font-size: 18px; }
   .tool-contact .sphere-label { font-size: clamp(20px, 2.7dvh, 29px); }
   .tool-contact .stand-label { font-size: 15px; }
-  .tool-contact .particle { width: calc(var(--sphere) * 0.115); height: calc(var(--sphere) * 0.115);
-    margin: calc(var(--sphere) * -0.0575) 0 0 calc(var(--sphere) * -0.0575);
-    font-size: calc(var(--sphere) * 0.068); }
+  .tool-contact .particle { width: calc(var(--sphere) * 0.106); height: calc(var(--sphere) * 0.106);
+    margin: calc(var(--sphere) * -0.053) 0 0 calc(var(--sphere) * -0.053);
+    font-size: calc(var(--sphere) * 0.062); }
   .tool-contact .stand { }
   .tool-contact .stand .neck { width: calc(var(--sphere) * 0.34); height: calc(var(--sphere) * 0.20); }
   .tool-contact .stand .base { width: calc(var(--sphere) * 0.55); height: calc(var(--sphere) * 0.04); }
@@ -768,7 +761,7 @@
    教室觸屏依現場光線在主畫面齒輪調整；電荷語意色（質子橘、電子藍、
    正電棒橘、負電棒藍、金箔金）不隨主題變，避免學生混淆。 */
   :root[data-theme="aether"] {
-    /* 伊瑟紫（預設）：深紫星空底、亮紫主色、粉紫點綴 */
+    /* 伊瑟紫：深紫星空底、亮紫主色、粉紫點綴 */
     color-scheme: dark;
     --ink:#f5efff; --ink-soft:#e9dcff; --ink-muted:#c4a8f2;
     --bg-a:#0d0621; --bg-b:#1a0b3d; --bg-c:#08031a; --glow-a:#4c1d95; --glow-b:#2e1065;
@@ -788,6 +781,7 @@
     --bar-a:#059669; --bar-b:#6ee7b7; --focus:#6ee7b7;
   }
   :root[data-theme="starry"] {
+    /* 星夜藍（預設）：深藍星空底，顯示模式預設跟隨系統 */
     --ink:#eef4ff; --ink-soft:#dbeafe; --ink-muted:#93b4e8;
     --bg-a:#04081f; --bg-b:#0a1233; --bg-c:#030514; --glow-a:#1e3a8a; --glow-b:#13245c;
     --screen-a:#0a1c47; --screen-b:#12306e; --screen-c:#1d4ed8; --screen-d:#3b82f6;
@@ -983,13 +977,6 @@
     background: color-mix(in srgb, var(--accent) 12%, transparent);
   }
   .tool-friction, .tool-induction, .tool-contact { background: transparent; color: var(--ink); }
-  .tool-friction .stage {
-    background:
-      radial-gradient(520px 380px at 78% 8%, color-mix(in srgb, var(--glow-a) 45%, transparent), transparent 65%),
-      radial-gradient(460px 420px at 8% 96%, color-mix(in srgb, var(--glow-b) 45%, transparent), transparent 65%),
-      linear-gradient(180deg, var(--screen-a), var(--screen-b));
-    border-color: color-mix(in srgb, var(--accent) 32%, transparent);
-  }
   .tool-friction .switch {
     background: color-mix(in srgb, var(--accent) 12%, transparent);
     border-color: color-mix(in srgb, var(--accent) 32%, transparent);
@@ -1416,7 +1403,7 @@
         <rect x="38" y="150" width="12" height="278" rx="6" fill="rgba(255,255,255,.28)"/>
         <g id="i-rodSigns" font-size="30" font-weight="900" fill="#ffffff" text-anchor="middle"></g>
         <rect x="43" y="440" width="28" height="48" rx="9" fill="rgba(148,163,255,.2)" stroke="rgba(165,180,252,.45)"/>
-        <text id="i-rodLabel" x="57" y="524" text-anchor="middle" class="svg-label" font-size="20">正電棒</text>
+        <text id="i-rodLabel" x="57" y="524" text-anchor="middle" class="svg-label" font-size="20">負電棒</text>
         <text x="57" y="552" text-anchor="middle" class="svg-small" font-size="13.5">點擊可換電性</text>
       </g>
       <g id="i-flyers"></g>
@@ -1493,7 +1480,9 @@
    s = 影響強度 -1..1：正電體靠近 s>0，電子被吸上金屬球、金箔剩正電互斥張開；
    負電體靠近 s<0，電子被推下金箔互斥張開、金屬球剩正電。
    |s| 由帶電體的電量與距離決定，金箔張角 = 26°×|s| 連續變化。
-   質子固定不動（金屬球 2 顆、兩片金箔各 1 顆），電子在球與箔之間移動。 */
+   質子固定不動（金屬球 2 顆、兩片金箔各 1 顆），電子在球與箔之間移動。
+   中性或不受影響（|s|≈0）時不顯示電荷分佈，避免誤以為瓶內已有分離；
+   受影響後電荷點才隨強度淡入，金箔張角同步連續變化。 */
 function escopeSet(scopeEl, s) {
   var es = scopeEl._es;
   if (!es) {
@@ -1514,6 +1503,10 @@ function escopeSet(scopeEl, s) {
   }
   s = Math.max(-1, Math.min(1, s));
   var angle = 26 * Math.abs(s);
+  var dotOpacity = Math.max(0, Math.min(1, (Math.abs(s) - 0.04) / 0.14));
+  es.protons.concat(es.electrons).forEach(function (d) {
+    d.style.opacity = dotOpacity;
+  });
   es.foilL.style.transform = "rotate(" + angle + "deg)";
   es.foilR.style.transform = "rotate(" + (-angle) + "deg)";
   var sin = Math.sin(angle * Math.PI / 180);
@@ -2051,7 +2044,7 @@ function initInduction() {
   })();
 
   /* ============ physics ============
-     預設：正電棒（滿電 4 單位）、金屬球中性（12 質子 12 電子）、未接地。
+     預設：負電棒（滿電 4 單位）、金屬球中性（12 質子 12 電子）、未接地。
      感應（不接觸）：電子依電棒電性與距離偏移，球淨電荷不變；
        接地且電棒靠近 -> 球帶與電棒相反的電；先移棒（仍接地）-> 電荷流回大地；
        先拔接地再移棒 -> 電荷被鎖住。
@@ -2062,7 +2055,7 @@ function initInduction() {
      接地時碰球：球保持中性，電棒電荷經球與大地交換，電棒放電。
      點電棒換電性 = 換一支滿電的電棒。 */
   var S = {
-    rod:1, rodMag:4, rodMagShown:4, rodNear:false, prox:0, gap:999,
+    rod:-1, rodMag:4, rodMagShown:4, rodNear:false, prox:0, gap:999,
     grounded:false, net:0, electronsShown:12,
     touching:false, contactArmed:true, hasContacted:false, flowing:false,
     scopeS:0, failedOnce:false, dischargedOnce:false
@@ -2076,24 +2069,26 @@ function initInduction() {
   var wideMQ = window.matchMedia("(min-width: 720px) and (min-height: 500px)");
   var LAYOUTS = {
     portrait: {
-      vb:[430,720], rodScale:1, rodHome:[-10,0],
-      sphereC:[250,285], sphereR:102,
-      sphereT:[-25,0,1], standT:[-25,0,1], groundT:[-25,0,1], scopeT:[0,0,1],
+      /* 電棒與金屬球預設下移、靠近底部對話框；驗電瓶維持右上角 */
+      vb:[430,720], rodScale:1, rodHome:[-10,44],
+      sphereC:[250,329], sphereR:102,
+      sphereT:[-25,44,1], standT:[-25,44,1], groundT:[-25,44,1], scopeT:[0,0,1],
       standLabel:"",
-      wire:"M307 359 L337 435", wireW:3,
-      flow:[[307,359],[337,435],[337,472],[337,532]],
+      wire:"M307 403 L337 479", wireW:3,
+      flow:[[307,403],[337,479],[337,516],[337,576]],
       nearGap:48, proxFar:70, proxNear:8, minGap:-6,
-      unitBox:[148,150,393,622], scopeBox:[346,34,424,184]
+      unitBox:[148,194,393,666], scopeBox:[346,34,424,184]
     },
     wide: {
-      vb:[1080,620], rodScale:1.3, rodHome:[10,-140],
-      sphereC:[616,292], sphereR:180,
-      sphereT:[132,-210,1.76], standT:[300,12,1.15], groundT:[452,-137,1.2], scopeT:[363,-19,1.55],
-      standLabel:"translate(0 -12)",
-      wire:"M731 430 L886 385", wireW:4.5,
-      flow:[[731,430],[886,385],[886,429],[886,501]],
+      /* 寬螢幕原本已貼近底部對話框，同步微下移 4 單位（標籤不裁切） */
+      vb:[1080,620], rodScale:1.3, rodHome:[10,-136],
+      sphereC:[616,296], sphereR:180,
+      sphereT:[132,-206,1.76], standT:[300,16,1.15], groundT:[452,-133,1.2], scopeT:[363,-19,1.55],
+      standLabel:"translate(0 -16)",
+      wire:"M731 434 L886 389", wireW:4.5,
+      flow:[[731,434],[886,389],[886,433],[886,505]],
       nearGap:85, proxFar:125, proxNear:14, minGap:-8,
-      unitBox:[436,60,953,614], scopeBox:[902,34,1014,268]
+      unitBox:[436,64,953,618], scopeBox:[902,34,1014,268]
     }
   };
   var layout = LAYOUTS.portrait;
@@ -2186,21 +2181,26 @@ function initInduction() {
     return n;
   }
 
-  /* 12 fixed protons */
-  [[-54,-54],[0,-64],[54,-54],[-68,-6],[-23,-25],[25,-25],[70,-6],
-   [-54,42],[-5,18],[48,42],[-25,70],[30,72]].forEach(function(p){
+  /* 12 顆固定質子：晶格位置不動，與電子棋盤式交錯、等距均勻分布。
+     中性時質子電子等量均勻交錯＝不帶電，一眼可辨（同摩擦頁的中性呈現）。 */
+  [[-66,-54],[-13,-54],[40,-54],[-40,-18],[13,-18],[66,-18],
+   [-66,18],[-13,18],[40,18],[-40,54],[13,54],[66,54]].forEach(function(p){
     var g = el("g",{transform:"translate("+(CX+p[0])+","+(CY+p[1])+")"}, $("i-protons"));
     el("circle",{r:12.5, fill:"url(#i-rodGradPos)", stroke:"rgba(255,255,255,.35)"}, g);
     var t = el("text",{y:5.5,"text-anchor":"middle","font-size":17,"font-weight":900,fill:"#fff7ed"}, g);
     t.textContent = "+";
   });
 
-  /* 電子槽位順序排成任一數量（9–15 顆）都均勻分散在球內：
-     導體的電荷會自己均勻分布，不擠在某一邊（對照絕緣體的局部停留）。
-     12 顆 = 中性；少於 12 = 帶正電；多於 12 = 帶負電。 */
-  var eBase = [[-72,-38],[61,-33],[-69,51],[64,48],[-2,-2],[-30,-48],
-               [-28,48],[-48,5],[-5,84],[45,2],[15,-43],[18,51],
-               [80,-14],[-80,16],[14,82],[-16,-84]];
+  /* 電子槽位依導體理論排序（對照絕緣體的局部停留）：
+     12 顆＝中性，與質子棋盤式交錯均勻分布；
+     少於 12（帶正電）：電子先自表面對稱減少（成對、相對兩側），
+       多餘的正電留在表面均勻分布，內部電子保留；
+     多於 12（帶負電）：多餘電子成對落在表面相對兩側，均勻分布。
+     陣列順序＝保留優先序：越前面越先留下，尾端 4 顆是表面多餘電子。 */
+  var eBase = [[-13,-18],[13,18],[40,-18],[-40,18],
+               [13,-54],[-13,54],[-40,-54],[40,54],
+               [-66,-18],[66,18],[66,-54],[-66,54],
+               [0,-84],[0,84],[-84,0],[84,0]];
   var electrons = eBase.map(function(p,i){
     var g = el("g",{}, $("i-electrons"));
     el("circle",{r:11.5, fill:"url(#i-rodGradNeg)", stroke:"rgba(255,255,255,.4)"}, g);
@@ -2223,6 +2223,11 @@ function initInduction() {
     }
   });
   function scopeDotsSet(sv, angle){
+    /* 中性或不受影響時不顯示電荷分佈，受影響後才隨強度淡入 */
+    var dotOpacity = Math.max(0, Math.min(1, (Math.abs(sv) - 0.04) / 0.14));
+    scopeDots.protons.concat(scopeDots.electrons).forEach(function(g){
+      g.setAttribute("opacity", dotOpacity);
+    });
     var sin = Math.sin(angle*Math.PI/180);
     function place(g, x, y){
       if(y>47) x += (x<50?-1:1)*sin*(y-47)*1.571; /* 跟著金箔張開 */
@@ -2455,7 +2460,7 @@ function initInduction() {
     $("i-flyers").innerHTML = "";
     rodPos = layout.rodHome.slice();
     unitPos = [0,0]; scopePos = [0,0];
-    S.rod = 1; S.rodMag = 4; S.rodMagShown = 4;
+    S.rod = -1; S.rodMag = 4; S.rodMagShown = 4;
     S.grounded = false; S.net = 0; S.electronsShown = 12;
     S.touching = false; S.contactArmed = true;
     S.hasContacted = false; S.flowing = false; S.scopeS = 0;
@@ -2608,7 +2613,7 @@ function initInduction() {
     var rrect = rodRect();
     var rvx = c[0]-(rrect.x+rrect.w/2), rvy = c[1]-(rrect.y+rrect.h/2);
     var rl = Math.hypot(rvx, rvy) || 1;
-    var shiftMag = S.prox * 46 * (S.rod<0 ? 1 : -1) * (S.rodMag/4);
+    var shiftMag = S.prox * 36 * (S.rod<0 ? 1 : -1) * (S.rodMag/4);
     var shx = rvx/rl*shiftMag, shy = rvy/rl*shiftMag;
     electrons.forEach(function(e,i){
       var visible = i < eCount;
@@ -2680,23 +2685,26 @@ function initContact() {
     return stage.clientWidth > 700 ? sphere.offsetWidth / 215 : 1;
   }
 
-  /* proton homes (unit circle coords, fixed forever) */
+  /* 質子固定晶格（unit circle coords），與電子棋盤式交錯、等距均勻分布：
+     中性時等量均勻交錯＝不帶電（同感應頁、摩擦頁的中性呈現）。 */
   var protonPos = [
-    [-0.55,-0.46],[0,-0.64],[0.55,-0.46],
-    [-0.70, 0.02],[-0.24,-0.10],[0.24,-0.10],[0.70,0.02],
-    [-0.55, 0.50],[0, 0.64],[0.55,0.50]
+    [-0.48,-0.60],[0.16,-0.60],
+    [-0.80,-0.20],[-0.16,-0.20],[0.48,-0.20],
+    [-0.48, 0.20],[0.16, 0.20],[0.80, 0.20],
+    [-0.16, 0.60],[0.48, 0.60]
   ];
-  /* electron homes: nestled beside each proton */
-  var electronHome = protonPos.map(function (p, i) {
-    var dx = (i % 2 === 0 ? 0.18 : -0.18);
-    var dy = (i % 3 === 0 ? -0.15 : 0.15);
-    return [p[0] + dx, p[1] + dy];
-  });
-  /* excess electrons (net negative) spread over the surface */
-  var excessPos = [[-0.72,-0.62],[0.72,-0.62],[-0.72,0.62],[0.72,0.62]];
-  for (var k = 0; k < 4; k++) electronHome.push(excessPos[k]);
-  /* which electrons are shown first as the count grows / shrinks */
-  var showOrder = [4,5,1,8,3,6,0,2,7,9,10,11,12,13];
+  /* 電子依導體理論排序（陣列順序＝保留優先序）：
+     10 顆＝中性，與質子交錯均勻分布；
+     少於 10（帶正電）：電子先自表面對稱減少（成對、相對兩側），
+       多餘正電留在表面均勻分布；
+     多於 10（帶負電）：尾端多餘電子成對落在表面相對兩側，均勻分布。 */
+  var electronHome = [
+    [0.16,-0.20],[-0.16,0.20],[-0.48,-0.20],[0.48,0.20],
+    [-0.16,-0.60],[0.16,0.60],[-0.48,0.60],[0.48,-0.60],
+    [-0.80,0.20],[0.80,-0.20],
+    [0,-0.92],[0,0.92],[-0.92,0],[0.92,0]
+  ];
+  var showOrder = [0,1,2,3,4,5,6,7,8,9,10,11,12,13];
 
   /* ---------- elements ---------- */
   var stage   = document.getElementById("c-stage");
@@ -2863,12 +2871,12 @@ function initContact() {
        positive rod pulls them close, from any side */
     var shiftX = 0, shiftY = 0;
     if (!inContact) {
-      var prox = clampNum(1 - gap() / (95 * wideK()), 0, 1);
+      var prox = clampNum(1 - gap() / (72 * wideK()), 0, 1);
       var r = rodRect();
       var vx = spherePos.x - (r.x + r.w / 2);
       var vy = spherePos.y - (r.y + r.h / 2);
       var vl = Math.hypot(vx, vy) || 1;
-      var mag = prox * 0.30 * (rodCharge < 0 ? 1 : -1);
+      var mag = prox * 0.24 * (rodCharge < 0 ? 1 : -1);
       shiftX = vx / vl * mag;
       shiftY = vy / vl * mag;
     }
@@ -3120,15 +3128,16 @@ function initContact() {
     contactArmed = true;
     hasContacted = false;
     hasMoved = false;
-    /* 預設位置照佳均圖：驗電瓶右上角、金屬球水平置中偏右偏下、電棒左側 */
-    spherePos = { x: stage.clientWidth * 0.57,
-                  y: stage.clientHeight * (stage.clientWidth > 700 ? 0.48 : 0.55) };
+    /* 預設位置：驗電瓶右上角；電棒與金屬球下移靠近底部對話框，
+       兩者間距再拉開一點（球略右移，電棒不貼左邊界） */
+    spherePos = { x: stage.clientWidth * 0.595,
+                  y: stage.clientHeight * (stage.clientWidth > 700 ? 0.50 : 0.60) };
     scopeOff = { x: 0, y: 0 };
     var contactLeft = spherePos.x - sphereR() - rodWrap.offsetWidth + 5;
     rodPos = {
       x: stage.clientWidth > 700
-        ? Math.max(28, contactLeft * 0.16)
-        : Math.max(10, spherePos.x - sphereR() - rodWrap.offsetWidth - 38),
+        ? Math.max(28, contactLeft * 0.10)
+        : Math.max(8, spherePos.x - sphereR() - rodWrap.offsetWidth - 56),
       y: spherePos.y - rodWrap.offsetHeight / 2
     };
     clampSphere();
@@ -3238,7 +3247,7 @@ function initContact() {
     ["cosmos", "宇宙黑", ["#0a0a0a", "#1c1c1e", "#8e8e93", "#d1d5db"]],
     ["dubai", "杜拜金", ["#0a0a0a", "#1c1c1e", "#b8912f", "#ecd28a"]]
   ];
-  var settings = { theme: "aether", mode: "dark" };
+  var settings = { theme: "starry", mode: "system" };  /* 預設：星夜藍＋跟隨系統 */
   var systemLight = window.matchMedia("(prefers-color-scheme: light)");
   function effectiveMode() {
     return settings.mode === "system"
