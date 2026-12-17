@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="aether" data-mode="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
+<meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#05071a" />
 <link rel="icon" href="data:," />
 <title>靜電現象</title>
@@ -407,7 +407,7 @@
 /* 感應起電（原教具樣式，範圍限定） */
 
   .tool-induction {
-    --ink:#eef1ff; --muted:#a7b0d8; --faint:#7c86b3;
+    --muted:#a7b0d8; --faint:#7c86b3; /* --ink 用主題變數，不在此覆寫 */
     --line:rgba(165,180,252,.28);
     --pos:#fb923c; --neg:#38bdf8; --gold:#fbbf24;
   }
@@ -763,11 +763,444 @@
     font-size: clamp(20px, 2vw, 28px); border-radius: 22px; }
 }
 </style>
+<style>
+/* ── 主題配色：J-Pet 10 套 × 深色/淺色（顯示模式：淺色/深色/跟隨系統）──
+   教室觸屏依現場光線在主畫面齒輪調整；電荷語意色（質子橘、電子藍、
+   正電棒橘、負電棒藍、金箔金）不隨主題變，避免學生混淆。 */
+  :root[data-theme="aether"] {
+    /* 伊瑟紫（預設）：深紫星空底、亮紫主色、粉紫點綴 */
+    color-scheme: dark;
+    --ink:#f5efff; --ink-soft:#e9dcff; --ink-muted:#c4a8f2;
+    --bg-a:#0d0621; --bg-b:#1a0b3d; --bg-c:#08031a; --glow-a:#4c1d95; --glow-b:#2e1065;
+    --screen-a:#22104f; --screen-b:#3b1a7d; --screen-c:#6d28d9; --screen-d:#a855f7;
+    --accent:#a78bfa; --accent-soft:#e9d5ff; --btn-a:#8b5cf6; --btn-b:#6d28d9;
+    --sheet-a:rgba(52,22,110,.96); --sheet-b:rgba(34,13,80,.97);
+    --msg-ink:#f8f3ff; --msg-a:rgba(88,40,160,.72); --msg-b:rgba(46,16,101,.84);
+    --bar-a:#8b5cf6; --bar-b:#f0abfc; --focus:#d8b4fe;
+  }
+  :root, :root[data-theme="classic"] {
+    --ink:#ecfdf5; --ink-soft:#d1fae5; --ink-muted:#8fc7a8;
+    --bg-a:#04150e; --bg-b:#082418; --bg-c:#030d09; --glow-a:#14532d; --glow-b:#0b3d2e;
+    --screen-a:#07271a; --screen-b:#0c4a30; --screen-c:#12805c; --screen-d:#2fbf8f;
+    --accent:#34d399; --accent-soft:#a7f3d0; --btn-a:#059669; --btn-b:#065f46;
+    --sheet-a:rgba(8,47,32,.96); --sheet-b:rgba(5,32,22,.97);
+    --msg-ink:#f0fdf6; --msg-a:rgba(16,92,64,.72); --msg-b:rgba(6,48,34,.86);
+    --bar-a:#059669; --bar-b:#6ee7b7; --focus:#6ee7b7;
+  }
+  :root[data-theme="starry"] {
+    --ink:#eef4ff; --ink-soft:#dbeafe; --ink-muted:#93b4e8;
+    --bg-a:#04081f; --bg-b:#0a1233; --bg-c:#030514; --glow-a:#1e3a8a; --glow-b:#13245c;
+    --screen-a:#0a1c47; --screen-b:#12306e; --screen-c:#1d4ed8; --screen-d:#3b82f6;
+    --accent:#60a5fa; --accent-soft:#bfdbfe; --btn-a:#2563eb; --btn-b:#1e40af;
+    --sheet-a:rgba(13,27,71,.96); --sheet-b:rgba(8,16,46,.97);
+    --msg-ink:#f2f7ff; --msg-a:rgba(30,64,140,.72); --msg-b:rgba(13,27,71,.86);
+    --bar-a:#2563eb; --bar-b:#93c5fd; --focus:#93c5fd;
+  }
+  :root[data-theme="sand"] {
+    --ink:#fff7e8; --ink-soft:#fdeecd; --ink-muted:#d9bd8f;
+    --bg-a:#1a1206; --bg-b:#2b1d0a; --bg-c:#120c03; --glow-a:#7c5a1e; --glow-b:#573f14;
+    --screen-a:#33230c; --screen-b:#5c4216; --screen-c:#96702a; --screen-d:#d9a441;
+    --accent:#e3b959; --accent-soft:#f6e2b3; --btn-a:#a97a28; --btn-b:#7c5518;
+    --sheet-a:rgba(62,44,16,.96); --sheet-b:rgba(42,29,10,.97);
+    --msg-ink:#fffaf0; --msg-a:rgba(122,84,28,.72); --msg-b:rgba(62,44,16,.86);
+    --bar-a:#b07d2b; --bar-b:#f6d488; --focus:#f6d488;
+  }
+  :root[data-theme="sakura"] {
+    --ink:#fff0f7; --ink-soft:#fce7f3; --ink-muted:#e8a4c4;
+    --bg-a:#200818; --bg-b:#35102a; --bg-c:#18050f; --glow-a:#6d214f; --glow-b:#4a1236;
+    --screen-a:#3d1230; --screen-b:#631c4a; --screen-c:#9d2c6b; --screen-d:#f472b6;
+    --accent:#f472b6; --accent-soft:#fbcfe8; --btn-a:#db2777; --btn-b:#9d174d;
+    --sheet-a:rgba(74,18,54,.96); --sheet-b:rgba(48,10,36,.97);
+    --msg-ink:#fff5fa; --msg-a:rgba(140,35,92,.70); --msg-b:rgba(74,18,54,.86);
+    --bar-a:#ec4899; --bar-b:#fbcfe8; --focus:#f9a8d4;
+  }
+  :root[data-theme="graphite"] {
+    --ink:#f8fafc; --ink-soft:#e2e8f0; --ink-muted:#a8b0bc;
+    --bg-a:#0b0d10; --bg-b:#171a1f; --bg-c:#07080a; --glow-a:#333a44; --glow-b:#232830;
+    --screen-a:#1e232a; --screen-b:#2e353f; --screen-c:#47515e; --screen-d:#94a3b8;
+    --accent:#cbd5e1; --accent-soft:#e2e8f0; --btn-a:#64748b; --btn-b:#3f4a57;
+    --sheet-a:rgba(36,42,51,.97); --sheet-b:rgba(23,27,34,.97);
+    --msg-ink:#f8fafc; --msg-a:rgba(71,85,105,.72); --msg-b:rgba(30,38,48,.88);
+    --bar-a:#64748b; --bar-b:#cbd5e1; --focus:#cbd5e1;
+  }
+  :root[data-theme="candy"] {
+    --ink:#fff7ed; --ink-soft:#ffe4e6; --ink-muted:#f9a8d4;
+    --bg-a:#180b2b; --bg-b:#251040; --bg-c:#10061e; --glow-a:#9d2456; --glow-b:#1d4ed8;
+    --screen-a:#1e1b4b; --screen-b:#6d28d9; --screen-c:#db2777; --screen-d:#f59e0b;
+    --accent:#fb7185; --accent-soft:#fecdd3; --btn-a:#e11d48; --btn-b:#ea580c;
+    --sheet-a:rgba(49,18,74,.96); --sheet-b:rgba(33,10,54,.97);
+    --msg-ink:#fff7fb; --msg-a:rgba(150,30,90,.68); --msg-b:rgba(64,18,84,.86);
+    --bar-a:#22c55e; --bar-b:#38bdf8; --focus:#facc15;
+  }
+  :root[data-theme="aurora"] {
+    --ink:#ecfeff; --ink-soft:#cffafe; --ink-muted:#8fd8d2;
+    --bg-a:#03141c; --bg-b:#062633; --bg-c:#020d14; --glow-a:#0f766e; --glow-b:#3730a3;
+    --screen-a:#031826; --screen-b:#065f63; --screen-c:#0e7490; --screen-d:#7c6cf0;
+    --accent:#2dd4bf; --accent-soft:#a5f3fc; --btn-a:#0e7490; --btn-b:#5b5bd6;
+    --sheet-a:rgba(6,44,56,.96); --sheet-b:rgba(5,28,44,.97);
+    --msg-ink:#f0feff; --msg-a:rgba(9,92,99,.80); --msg-b:rgba(6,44,64,.86);
+    --bar-a:#14b8a6; --bar-b:#818cf8; --focus:#5eead4;
+  }
+  :root[data-theme="cosmos"] {
+    --ink:#f5f5f4; --ink-soft:#e7e5e4; --ink-muted:#a8a29e;
+    --bg-a:#050505; --bg-b:#0c0c0d; --bg-c:#030303; --glow-a:#26262a; --glow-b:#17171a;
+    --screen-a:#101012; --screen-b:#1a1a1e; --screen-c:#26262c; --screen-d:#45454d;
+    --accent:#e7e5e4; --accent-soft:#f5f5f4; --btn-a:#52525b; --btn-b:#27272a;
+    --sheet-a:rgba(24,24,27,.97); --sheet-b:rgba(12,12,14,.98);
+    --msg-ink:#fafafa; --msg-a:rgba(63,63,70,.72); --msg-b:rgba(18,18,21,.88);
+    --bar-a:#52525b; --bar-b:#d6d3d1; --focus:#e7e5e4;
+  }
+  :root[data-theme="dubai"] {
+    --ink:#fffbeb; --ink-soft:#fef3c7; --ink-muted:#d6b25e;
+    --bg-a:#0a0803; --bg-b:#171106; --bg-c:#060402; --glow-a:#6b4e12; --glow-b:#3f2d08;
+    --screen-a:#1c1406; --screen-b:#33240a; --screen-c:#6b4e12; --screen-d:#c9a227;
+    --accent:#d4af37; --accent-soft:#f6e27a; --btn-a:#9a7209; --btn-b:#6b4e12;
+    --sheet-a:rgba(36,27,8,.97); --sheet-b:rgba(20,15,4,.98);
+    --msg-ink:#fffbeb; --msg-a:rgba(118,86,15,.78); --msg-b:rgba(54,40,8,.87);
+    --bar-a:#b8860b; --bar-b:#f6e27a; --focus:#f6e27a;
+  }
+  /* ---------- 淺色模式：10 套主題各有淺色版（淺底、深字、主題色保留） ---------- */
+  :root[data-mode="light"] { color-scheme: light; }
+  :root[data-mode="light"][data-theme="aether"] {
+    --ink:#33135e; --ink-soft:#5b21b6; --ink-muted:#6d4bb0;
+    --bg-a:#f7f2ff; --bg-b:#ede4ff; --bg-c:#e0d0ff; --glow-a:#c4b5fd; --glow-b:#f0abfc;
+    --screen-a:#f3eaff; --screen-b:#e3d0ff; --screen-c:#c4a1f7; --screen-d:#a78bfa;
+    --accent:#7c3aed; --accent-soft:#ddd6fe; --btn-a:#8b5cf6; --btn-b:#6d28d9;
+    --sheet-a:rgba(255,251,255,.96); --sheet-b:rgba(243,234,255,.97);
+    --msg-ink:#3b1470; --msg-a:#ffffff; --msg-b:#f1e7ff;
+    --bar-a:#7c3aed; --bar-b:#d946ef; --focus:#7c3aed;
+  }
+  :root[data-mode="light"], :root[data-mode="light"][data-theme="classic"] {
+    --ink:#06392a; --ink-soft:#0a5c46; --ink-muted:#2e7d5f;
+    --bg-a:#f4fbf7; --bg-b:#e2f3e9; --bg-c:#cfead9; --glow-a:#a7d8bf; --glow-b:#6ee7b7;
+    --screen-a:#eefaf2; --screen-b:#d3f0df; --screen-c:#8fd0ae; --screen-d:#34b37e;
+    --accent:#0e7a5f; --accent-soft:#c8ecdc; --btn-a:#0e8a68; --btn-b:#0a5c46;
+    --sheet-a:rgba(255,255,255,.96); --sheet-b:rgba(232,247,238,.97);
+    --msg-ink:#064e3b; --msg-a:#ffffff; --msg-b:#e2f5ea;
+    --bar-a:#059669; --bar-b:#34d399; --focus:#0a6b50;
+  }
+  :root[data-mode="light"][data-theme="starry"] {
+    --ink:#12294f; --ink-soft:#1d4e89; --ink-muted:#3f6396;
+    --bg-a:#f3f7fd; --bg-b:#e0ebfa; --bg-c:#c9dbf4; --glow-a:#a9c6ee; --glow-b:#93b4e8;
+    --screen-a:#eef4fd; --screen-b:#d6e6fa; --screen-c:#93b8ec; --screen-d:#5b8fe0;
+    --accent:#2563eb; --accent-soft:#dbeafe; --btn-a:#2f6fd0; --btn-b:#1e40af;
+    --sheet-a:rgba(255,255,255,.96); --sheet-b:rgba(232,241,253,.97);
+    --msg-ink:#172554; --msg-a:#ffffff; --msg-b:#e3eefc;
+    --bar-a:#2563eb; --bar-b:#60a5fa; --focus:#1d4ed8;
+  }
+  :root[data-mode="light"][data-theme="sand"] {
+    --ink:#4a3510; --ink-soft:#75592c; --ink-muted:#85652f;
+    --bg-a:#fdf8ec; --bg-b:#f6ead0; --bg-c:#ecd9b0; --glow-a:#ecd28a; --glow-b:#d9bd8f;
+    --screen-a:#fbf3dd; --screen-b:#f3e2ba; --screen-c:#dcbc7a; --screen-d:#c49a45;
+    --accent:#a97a28; --accent-soft:#f0e2c4; --btn-a:#b07d2b; --btn-b:#7c5518;
+    --sheet-a:rgba(255,253,247,.96); --sheet-b:rgba(250,240,216,.97);
+    --msg-ink:#5c4216; --msg-a:#fffdf6; --msg-b:#f8ecd2;
+    --bar-a:#a97a28; --bar-b:#e3b959; --focus:#8a6208;
+  }
+  :root[data-mode="light"][data-theme="sakura"] {
+    --ink:#57102f; --ink-soft:#8c3550; --ink-muted:#a84a68;
+    --bg-a:#fdf3f7; --bg-b:#fbe3ee; --bg-c:#f6cddd; --glow-a:#f9b8d0; --glow-b:#f472b6;
+    --screen-a:#fdf0f6; --screen-b:#fadbe9; --screen-c:#f3a8c6; --screen-d:#ec7dab;
+    --accent:#db2777; --accent-soft:#fbcfe8; --btn-a:#e0447c; --btn-b:#b01e57;
+    --sheet-a:rgba(255,251,253,.96); --sheet-b:rgba(252,233,242,.97);
+    --msg-ink:#5b1039; --msg-a:#ffffff; --msg-b:#fbe4ef;
+    --bar-a:#db2777; --bar-b:#f472b6; --focus:#be185d;
+  }
+  :root[data-mode="light"][data-theme="graphite"] {
+    --ink:#1c242e; --ink-soft:#3c4652; --ink-muted:#55626f;
+    --bg-a:#f7f9fb; --bg-b:#e8edf2; --bg-c:#d5dde6; --glow-a:#c3ccd6; --glow-b:#a8b0bc;
+    --screen-a:#f2f5f8; --screen-b:#dde4ec; --screen-c:#aeb9c6; --screen-d:#7d8a99;
+    --accent:#475569; --accent-soft:#e2e8f0; --btn-a:#64748b; --btn-b:#3f4a57;
+    --sheet-a:rgba(255,255,255,.96); --sheet-b:rgba(238,242,246,.97);
+    --msg-ink:#1e293b; --msg-a:#ffffff; --msg-b:#e8edf2;
+    --bar-a:#64748b; --bar-b:#94a3b8; --focus:#334155;
+  }
+  :root[data-mode="light"][data-theme="candy"] {
+    --ink:#3d1440; --ink-soft:#831843; --ink-muted:#9c3a62;
+    --bg-a:#fff7ed; --bg-b:#ffe4e6; --bg-c:#fcd9c8; --glow-a:#fda4af; --glow-b:#fcd34d;
+    --screen-a:#fff1f2; --screen-b:#ffe0e6; --screen-c:#f9a8c9; --screen-d:#fb923c;
+    --accent:#e11d48; --accent-soft:#fecdd3; --btn-a:#f43f5e; --btn-b:#ea580c;
+    --sheet-a:rgba(255,252,248,.96); --sheet-b:rgba(255,237,228,.97);
+    --msg-ink:#831843; --msg-a:#ffffff; --msg-b:#ffedd5;
+    --bar-a:#22c55e; --bar-b:#38bdf8; --focus:#e11d48;
+  }
+  :root[data-mode="light"][data-theme="aurora"] {
+    --ink:#06303a; --ink-soft:#0e5a63; --ink-muted:#26737c;
+    --bg-a:#effcfb; --bg-b:#d9f4f2; --bg-c:#bde6f0; --glow-a:#7fe3d4; --glow-b:#a5b4fc;
+    --screen-a:#e6fbf8; --screen-b:#c2f0e8; --screen-c:#6fd3c9; --screen-d:#7c8cf0;
+    --accent:#0d9488; --accent-soft:#ccfbf1; --btn-a:#0e9a8e; --btn-b:#5b5bd6;
+    --sheet-a:rgba(255,255,255,.96); --sheet-b:rgba(226,248,245,.97);
+    --msg-ink:#164e63; --msg-a:#ffffff; --msg-b:#d9f6f3;
+    --bar-a:#14b8a6; --bar-b:#6366f1; --focus:#0f766e;
+  }
+  :root[data-mode="light"][data-theme="cosmos"] {
+    --ink:#17171a; --ink-soft:#3f3f46; --ink-muted:#5c5c63;
+    --bg-a:#fafafa; --bg-b:#ececee; --bg-c:#d8d8dc; --glow-a:#c9c9cf; --glow-b:#a8a29e;
+    --screen-a:#f4f4f5; --screen-b:#e2e2e6; --screen-c:#b6b6be; --screen-d:#8e8e96;
+    --accent:#3f3f46; --accent-soft:#e7e5e4; --btn-a:#52525b; --btn-b:#27272a;
+    --sheet-a:rgba(255,255,255,.97); --sheet-b:rgba(240,240,242,.97);
+    --msg-ink:#18181b; --msg-a:#ffffff; --msg-b:#ececee;
+    --bar-a:#52525b; --bar-b:#a1a1aa; --focus:#27272a;
+  }
+  :root[data-mode="light"][data-theme="dubai"] {
+    --ink:#3a2a05; --ink-soft:#6b4e12; --ink-muted:#82641c;
+    --bg-a:#fdfaf0; --bg-b:#f7ecc8; --bg-c:#ecd9a2; --glow-a:#ecd28a; --glow-b:#d4af37;
+    --screen-a:#fbf4dc; --screen-b:#f3e3ac; --screen-c:#dcbc6a; --screen-d:#b8912f;
+    --accent:#9a7209; --accent-soft:#f6e27a; --btn-a:#b8860b; --btn-b:#7a5a08;
+    --sheet-a:rgba(255,253,245,.96); --sheet-b:rgba(250,241,210,.97);
+    --msg-ink:#4a3606; --msg-a:#fffdf4; --msg-b:#f8edc8;
+    --bar-a:#b8860b; --bar-b:#d4af37; --focus:#8a6208;
+  }
+
+  /* ── 主題套用層：把三頁表面與文字接到主題變數 ── */
+  body {
+    color: var(--ink);
+    background:
+      radial-gradient(900px 600px at 85% -10%, color-mix(in srgb, var(--glow-a) 55%, transparent), transparent 60%),
+      radial-gradient(800px 600px at -10% 110%, color-mix(in srgb, var(--glow-b) 55%, transparent), transparent 60%),
+      linear-gradient(180deg, var(--bg-a), var(--bg-b) 55%, var(--bg-c));
+  }
+  .menu-title h1 {
+    background: linear-gradient(115deg, var(--ink) 20%, var(--accent-soft) 58%, var(--accent) 98%);
+    -webkit-background-clip: text; background-clip: text;
+  }
+  :root[data-mode="light"] .menu-title h1 {
+    background: linear-gradient(115deg, var(--ink) 12%, var(--accent) 92%);
+    -webkit-background-clip: text; background-clip: text; filter: none;
+  }
+  .menu-card {
+    color: var(--ink);
+    background: linear-gradient(150deg, var(--msg-a), var(--msg-b));
+    border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  }
+  .menu-card:hover { border-color: var(--accent); }
+  .menu-card .go { color: var(--accent); }
+  .menu-credit { color: var(--ink-soft); }
+  .shell-legend { color: var(--ink-soft); }
+  .shell-icon-btn {
+    color: var(--ink);
+    border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  .tool-friction, .tool-induction, .tool-contact { background: transparent; color: var(--ink); }
+  .tool-friction .stage {
+    background:
+      radial-gradient(520px 380px at 78% 8%, color-mix(in srgb, var(--glow-a) 45%, transparent), transparent 65%),
+      radial-gradient(460px 420px at 8% 96%, color-mix(in srgb, var(--glow-b) 45%, transparent), transparent 65%),
+      linear-gradient(180deg, var(--screen-a), var(--screen-b));
+    border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+  }
+  .tool-friction .switch {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+  }
+  .tool-friction .switch button { color: var(--ink-soft); }
+  .tool-friction .switch button[aria-pressed="true"] {
+    background: linear-gradient(120deg, color-mix(in srgb, var(--btn-a) 78%, #000), var(--btn-b)); color: #fff;
+    box-shadow: 0 4px 18px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .tool-friction .obj .label { color: var(--ink); }
+  .tool-friction .obj .badge {
+    color: var(--ink-soft); background: var(--msg-a);
+    border-color: color-mix(in srgb, var(--accent) 38%, transparent);
+  }
+  :root[data-mode="light"] .tool-friction .obj .label,
+  :root[data-mode="light"] .escope .es-label { text-shadow: none; }
+  :root[data-mode="light"] .tool-friction .obj .badge.pos { color: #c2410c; background: rgba(249,115,22,.16); }
+  :root[data-mode="light"] .tool-friction .obj .badge.neg { color: #0369a1; background: rgba(2,132,199,.14); }
+  :root[data-mode="light"] .tool-friction #f-cloth.silk .body {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  :root[data-mode="light"] .tool-friction .star { background: var(--accent); opacity: .28 !important; }
+  .tool-friction .msg, .tool-induction .prompt, .tool-contact .prompt {
+    color: var(--msg-ink);
+    background: linear-gradient(180deg, var(--msg-a), var(--msg-b));
+    border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  }
+  .escope .es-label { color: var(--ink); }
+  .escope .es-dome {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    background: linear-gradient(115deg, color-mix(in srgb, var(--accent) 16%, transparent), transparent 45%, color-mix(in srgb, var(--accent) 10%, transparent));
+  }
+  .escope .es-base {
+    background: linear-gradient(180deg, var(--screen-c), var(--screen-b));
+    border-color: color-mix(in srgb, var(--accent) 38%, transparent);
+  }
+  .tool-induction .svg-label { fill: var(--ink) !important; }
+  .tool-induction .svg-small { fill: var(--ink-soft) !important; }
+  #i-sphereGrad stop:nth-child(1) { stop-color: var(--screen-d); }
+  #i-sphereGrad stop:nth-child(2) { stop-color: var(--screen-c); }
+  #i-sphereGrad stop:nth-child(3) { stop-color: var(--screen-b); }
+  #i-fieldLines { stroke: var(--accent); }
+  #i-stand path, #i-stand rect {
+    fill: color-mix(in srgb, var(--accent) 18%, transparent);
+    stroke: color-mix(in srgb, var(--accent) 48%, transparent);
+  }
+  #i-scope .scope-dome {
+    fill: color-mix(in srgb, var(--accent) 9%, transparent);
+    stroke: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  #i-scope .scope-base {
+    fill: var(--screen-c);
+    stroke: color-mix(in srgb, var(--accent) 38%, transparent);
+  }
+  #i-groundSwitch line:not(#i-switchBlade) { stroke: var(--ink-soft); }
+  #i-groundSwitch path { stroke: var(--ink-soft); }
+  #i-groundSwitch circle { fill: var(--ink-soft); }
+  .tool-contact .label { color: var(--ink-soft); }
+  .tool-contact .sphere-label { color: var(--ink); }
+  .tool-contact .stand-label { color: var(--ink-soft); }
+  .tool-contact .sphere {
+    background: radial-gradient(circle at 32% 26%,
+      color-mix(in srgb, var(--screen-d) 42%, transparent),
+      color-mix(in srgb, var(--screen-c) 30%, transparent) 45%,
+      color-mix(in srgb, var(--screen-b) 55%, transparent) 80%);
+    border-color: color-mix(in srgb, var(--accent) 62%, transparent);
+  }
+  .tool-contact .stand .neck {
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--accent) 36%, transparent),
+      color-mix(in srgb, var(--accent) 20%, transparent));
+  }
+  .tool-contact .stand .base { background: linear-gradient(180deg, var(--screen-c), var(--screen-b)); }
+  .tool-contact .rod-caption .name { color: var(--ink); }
+  .tool-contact .rod-caption .hint { color: var(--ink-soft); }
+  :root[data-mode="light"] .tool-contact .stars i { background: var(--accent); }
+  :root[data-mode="light"] .escope .es-foil {
+    background: linear-gradient(180deg, #fbbf24, #d97706 70%, #b45309);
+  }
+
+  /* ── 設定：主畫面右上角齒輪 ── */
+  #view-menu { position: relative; }
+  #gearBtn {
+    position: absolute; z-index: 3;
+    top: calc(14px + env(safe-area-inset-top, 0px)); right: 16px;
+    width: 48px; height: 48px;
+  }
+  #gearBtn svg { width: 25px; height: 25px; }
+  @media (min-width: 720px) and (min-height: 500px) {
+    #gearBtn { width: 58px; height: 58px; top: 20px; right: 24px; }
+    #gearBtn svg { width: 30px; height: 30px; }
+  }
+  #settingsOverlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(4,6,20,.55); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 18px 14px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  #settingsOverlay[hidden] { display: none !important; }
+  .settings-sheet {
+    width: 100%; max-width: 560px; max-height: 100%; overflow-y: auto;
+    border-radius: 26px; padding: 18px 18px 20px;
+    color: var(--ink);
+    background: linear-gradient(180deg, var(--sheet-a), var(--sheet-b));
+    border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
+    box-shadow: 0 24px 60px rgba(0,0,0,.45);
+  }
+  .settings-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .settings-head h3 { margin: 0; font-size: 21px; font-weight: 900; letter-spacing: .12em; }
+  .settings-close {
+    width: 40px; height: 40px; flex: none; cursor: pointer; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; color: var(--ink); font: inherit;
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    touch-action: manipulation;
+  }
+  .settings-close svg { width: 19px; height: 19px; }
+  .settings-label {
+    margin: 16px 2px 9px; font-size: 14px; font-weight: 900;
+    letter-spacing: .14em; color: var(--ink-soft);
+  }
+  /* 顯示模式三段選擇（J-Pet 同款） */
+  .mode-seg {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--accent) 13%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .mode-btn {
+    min-height: 58px; border: 0; border-radius: 14px; padding: 7px 2px 6px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    font: inherit; font-size: 13px; font-weight: 900; color: var(--ink-soft);
+    letter-spacing: .04em; background: transparent; cursor: pointer;
+    touch-action: manipulation; transition: transform .12s, background .2s, color .2s;
+  }
+  .mode-btn svg { width: 21px; height: 21px; }
+  .mode-btn:active { transform: scale(.95); }
+  .mode-btn.selected {
+    color: #fff;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--btn-a) 78%, #000), var(--btn-b));
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-width: 560px) { .theme-grid { grid-template-columns: repeat(3, 1fr); } }
+  .theme-card {
+    position: relative; font: inherit; cursor: pointer; text-align: left;
+    padding: 12px 12px 11px; border-radius: 16px; color: var(--ink);
+    background: color-mix(in srgb, var(--accent) 9%, transparent);
+    border: 1.5px solid color-mix(in srgb, var(--accent) 26%, transparent);
+    touch-action: manipulation; transition: transform .12s, border-color .2s, background .2s;
+  }
+  .theme-card:active { transform: scale(.97); }
+  .theme-card.selected {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+  .theme-dots { display: flex; gap: 5px; margin-bottom: 8px; }
+  .theme-dots i {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  }
+  .theme-name { font-size: 14.5px; font-weight: 900; letter-spacing: .06em; }
+  .theme-check {
+    position: absolute; top: 8px; right: 8px;
+    width: 20px; height: 20px; border-radius: 50%;
+    display: none; align-items: center; justify-content: center;
+    color: #fff; background: linear-gradient(180deg, var(--btn-a), var(--btn-b));
+  }
+  .theme-card.selected .theme-check { display: flex; }
+  .theme-check svg { width: 12px; height: 12px; }
+  @media (prefers-reduced-motion: reduce) {
+    .mode-btn, .theme-card { transition: none; }
+  }
+</style>
 </head>
 <body>
 
 <section class="shell-view" id="view-menu">
   <canvas id="menu-stars" aria-hidden="true"></canvas>
+  <button id="gearBtn" class="shell-icon-btn" type="button" aria-label="設定">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
+  <div id="settingsOverlay" hidden>
+    <div class="settings-sheet" role="dialog" aria-modal="true" aria-label="設定">
+      <div class="settings-head">
+        <h3>設定</h3>
+        <button class="settings-close" id="settingsClose" type="button" aria-label="關閉設定">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18"/></svg>
+        </button>
+      </div>
+      <div class="settings-label">顯示模式</div>
+      <div class="mode-seg" id="modeSeg" role="group" aria-label="顯示模式">
+        <button class="mode-btn" type="button" data-mode-set="light">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          淺色
+        </button>
+        <button class="mode-btn" type="button" data-mode-set="dark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          深色
+        </button>
+        <button class="mode-btn" type="button" data-mode-set="system">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          跟隨系統
+        </button>
+      </div>
+      <div class="settings-label">主題顏色</div>
+      <div class="theme-grid" id="themeGrid"></div>
+    </div>
+  </div>
   <div class="menu-wrap">
     <div class="menu-title">
       <h1>靜電現象</h1>
@@ -921,7 +1354,7 @@
       <!-- 驗電瓶：右上角，與摩擦起電同一模組比例 -->
       <g id="i-scope">
         <rect x="346" y="34" width="76" height="148" fill="transparent"/>
-        <path d="M352 144 L352 97 A32 32 0 0 1 416 97 L416 144 Z"
+        <path class="scope-dome" d="M352 144 L352 97 A32 32 0 0 1 416 97 L416 144 Z"
               fill="rgba(186,230,253,.08)" stroke="rgba(186,230,253,.5)" stroke-width="1.8"/>
         <rect x="375" y="63" width="18" height="11" rx="3" fill="#2b2f55" stroke="rgba(255,255,255,.25)"/>
         <rect x="382.5" y="72" width="3" height="20" fill="#d97706"/>
@@ -929,7 +1362,7 @@
         <g id="i-leafR"><rect x="386.1" y="91" width="4.3" height="42" rx="2" fill="url(#i-goldGrad)"/></g>
         <rect x="382" y="55" width="4" height="20" fill="#d97706"/>
         <circle cx="384" cy="48" r="10.5" fill="url(#i-goldGrad)" stroke="rgba(255,255,255,.4)"/>
-        <rect x="348" y="143" width="72" height="7" rx="3.5" fill="rgba(59,64,112,.85)" stroke="rgba(255,255,255,.16)"/>
+        <rect class="scope-base" x="348" y="143" width="72" height="7" rx="3.5" fill="rgba(59,64,112,.85)" stroke="rgba(255,255,255,.16)"/>
         <g id="i-scopeDots"></g>
         <text x="384" y="168" text-anchor="middle" class="svg-small" font-size="15" fill="#dfe6ff" font-weight="700">驗電瓶</text>
       </g>
@@ -1607,11 +2040,14 @@ function initInduction() {
         var x=Math.random()*c.width, y=Math.random()*c.height,
             r=Math.random()*1.3+.3, a=Math.random()*.7+.15;
         ctx.beginPath(); ctx.arc(x,y,r,0,6.283);
-        ctx.fillStyle = Math.random()<.18 ? "rgba(196,181,253,"+a+")" : "rgba(219,228,255,"+a+")";
+        ctx.fillStyle = document.documentElement.dataset.mode === "light"
+          ? "rgba(90,90,140,"+(a*0.35)+")"
+          : (Math.random()<.18 ? "rgba(196,181,253,"+a+")" : "rgba(219,228,255,"+a+")");
         ctx.fill();
       }
     }
     draw(); window.addEventListener("resize", draw);
+    document.addEventListener("theme-change", draw);
   })();
 
   /* ============ physics ============
@@ -1885,13 +2321,13 @@ function initInduction() {
     });
     $("i-switchBlade").setAttribute("x2", S.grounded ? 362 : 390);
     $("i-switchBlade").setAttribute("y2", S.grounded ? 435 : 440);
-    $("i-groundWire").setAttribute("stroke", S.grounded ? "#fbbf24" : "#94a3d8");
+    $("i-groundWire").style.stroke = S.grounded ? "#d97706" : "var(--ink-soft)";
     var gl = $("i-groundStateLabel");
     $("i-groundStateFirst").textContent = S.grounded ? "已" : "未";
-    gl.setAttribute("fill", S.grounded ? "#fde68a" : "#93a2d4");
+    gl.style.fill = S.grounded ? "#d97706" : "var(--ink-soft)";
     $("i-groundSwitch").setAttribute("aria-pressed", S.grounded ? "true" : "false");
-    $("i-sphereBody").setAttribute("stroke",
-      S.net>0 ? "rgba(251,146,60,.85)" : (S.net<0 ? "rgba(56,189,248,.85)" : "rgba(199,210,254,.75)"));
+    $("i-sphereBody").style.stroke =
+      S.net>0 ? "rgba(234,88,12,.9)" : (S.net<0 ? "rgba(2,132,199,.9)" : "var(--accent)");
     var p = promptText();
     if(p!==lastPrompt){ lastPrompt = p; $("i-prompt").textContent = p; }
   }
@@ -2788,6 +3224,86 @@ function initContact() {
     });
   });
 
+  /* ── 設定：顯示模式（淺色/深色/跟隨系統）＋ J-Pet 10 套主題 ──
+     教室觸屏依現場光線調整；本次開啟期間有效。 */
+  var THEMES = [
+    ["classic", "經典綠", ["#0e7a5f", "#0a5c46", "#d7f0e4", "#f4faf7"]],
+    ["starry", "星夜藍", ["#1d4e89", "#173f6e", "#dcebf7", "#f4f8fc"]],
+    ["aether", "伊瑟紫", ["#7c3aed", "#a78bfa", "#f0abfc", "#e9d5ff"]],
+    ["sand", "暖沙金", ["#8a6d3b", "#75592c", "#f0e2c4", "#faf3e3"]],
+    ["sakura", "櫻花粉", ["#a84a68", "#8c3550", "#f9e0ea", "#fdf2f6"]],
+    ["graphite", "石墨灰", ["#3c4652", "#2b333d", "#e8edf2", "#f7f9fb"]],
+    ["candy", "彩虹糖", ["#f43f5e", "#f59e0b", "#22c55e", "#3b82f6"]],
+    ["aurora", "北極光", ["#2dd4bf", "#38bdf8", "#6366f1", "#a855f7"]],
+    ["cosmos", "宇宙黑", ["#0a0a0a", "#1c1c1e", "#8e8e93", "#d1d5db"]],
+    ["dubai", "杜拜金", ["#0a0a0a", "#1c1c1e", "#b8912f", "#ecd28a"]]
+  ];
+  var settings = { theme: "aether", mode: "dark" };
+  var systemLight = window.matchMedia("(prefers-color-scheme: light)");
+  function effectiveMode() {
+    return settings.mode === "system"
+      ? (systemLight.matches ? "light" : "dark")
+      : settings.mode;
+  }
+  var themeGrid = document.getElementById("themeGrid");
+  THEMES.forEach(function (t) {
+    var card = document.createElement("button");
+    card.type = "button";
+    card.className = "theme-card";
+    card.setAttribute("data-theme-set", t[0]);
+    card.setAttribute("aria-label", "主題：" + t[1]);
+    var dots = t[2].map(function (c) {
+      return '<i style="background:' + c + '"></i>';
+    }).join("");
+    card.innerHTML = '<span class="theme-dots">' + dots + '</span>' +
+      '<span class="theme-name">' + t[1] + '</span>' +
+      '<span class="theme-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 L10 18 L19.5 6.5"/></svg></span>';
+    card.addEventListener("click", function () {
+      settings.theme = t[0];
+      applySettings();
+    });
+    themeGrid.appendChild(card);
+  });
+  document.querySelectorAll("[data-mode-set]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      settings.mode = btn.getAttribute("data-mode-set");
+      applySettings();
+    });
+  });
+  function applySettings() {
+    var root = document.documentElement;
+    root.dataset.theme = settings.theme;
+    root.dataset.mode = effectiveMode();
+    var bg = getComputedStyle(root).getPropertyValue("--bg-a").trim();
+    if (bg) document.querySelector('meta[name="theme-color"]')
+      .setAttribute("content", bg);
+    document.querySelectorAll("[data-mode-set]").forEach(function (btn) {
+      btn.classList.toggle("selected",
+        btn.getAttribute("data-mode-set") === settings.mode);
+    });
+    themeGrid.querySelectorAll(".theme-card").forEach(function (card) {
+      card.classList.toggle("selected",
+        card.getAttribute("data-theme-set") === settings.theme);
+    });
+    document.dispatchEvent(new CustomEvent("theme-change"));
+  }
+  if (systemLight.addEventListener) {
+    systemLight.addEventListener("change", function () {
+      if (settings.mode === "system") applySettings();
+    });
+  }
+  var settingsOverlay = document.getElementById("settingsOverlay");
+  document.getElementById("gearBtn").addEventListener("click", function () {
+    settingsOverlay.hidden = false;
+  });
+  document.getElementById("settingsClose").addEventListener("click", function () {
+    settingsOverlay.hidden = true;
+  });
+  settingsOverlay.addEventListener("pointerdown", function (e) {
+    if (e.target === settingsOverlay) settingsOverlay.hidden = true;
+  });
+  applySettings();
+
   /* menu starfield: small twinkling stars, an occasional meteor */
   var canvas = document.getElementById("menu-stars");
   var ctx = canvas.getContext("2d");
@@ -2816,10 +3332,14 @@ function initContact() {
       var s = stars[i];
       var a = reduced ? s.base : s.base * (0.65 + 0.35 * Math.sin(now / 1000 * s.speed + s.phase));
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283);
-      ctx.fillStyle = s.warm ? "rgba(253,230,190," + a + ")" : "rgba(219,228,255," + a + ")";
+      if (document.documentElement.dataset.mode === "light") {
+        ctx.fillStyle = "rgba(90,90,140," + (a * 0.4) + ")";
+      } else {
+        ctx.fillStyle = s.warm ? "rgba(253,230,190," + a + ")" : "rgba(219,228,255," + a + ")";
+      }
       ctx.fill();
     }
-    if (!reduced) {
+    if (!reduced && document.documentElement.dataset.mode !== "light") {
       if (!meteor && Math.random() < 0.0022) {
         meteor = { x: W * (0.25 + Math.random() * 0.7), y: H * Math.random() * 0.3, t: 0 };
       }
