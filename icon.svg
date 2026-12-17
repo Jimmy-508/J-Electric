@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>靜電現象 J-Electric</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b1450"/>
+      <stop offset="1" stop-color="#05071a"/>
+    </linearGradient>
+    <radialGradient id="sphere" cx="0.36" cy="0.3" r="0.85">
+      <stop offset="0" stop-color="#dbeafe" stop-opacity="0.5"/>
+      <stop offset="0.55" stop-color="#8ea2e8" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#3b4a8f" stop-opacity="0.35"/>
+    </radialGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fef9c3"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g fill="#ffffff">
+    <circle cx="72" cy="84" r="4" opacity="0.55"/>
+    <circle cx="448" cy="70" r="3" opacity="0.45"/>
+    <circle cx="462" cy="210" r="4" opacity="0.35"/>
+    <circle cx="58" cy="352" r="3" opacity="0.4"/>
+    <circle cx="104" cy="452" r="4" opacity="0.3"/>
+    <circle cx="424" cy="438" r="3" opacity="0.5"/>
+    <circle cx="330" cy="52" r="2.5" opacity="0.4"/>
+    <circle cx="176" cy="66" r="2.5" opacity="0.35"/>
+  </g>
+  <circle cx="256" cy="256" r="158" fill="url(#sphere)" stroke="#a5c8ff" stroke-width="5"/>
+  <ellipse cx="196" cy="178" rx="62" ry="28" fill="#ffffff" opacity="0.16" transform="rotate(-28 196 178)"/>
+  <path d="M286 116 L196 282 L250 282 L222 398 L330 226 L272 226 Z" fill="url(#bolt)" stroke="#fde68a" stroke-width="4" stroke-linejoin="round"/>
+  <g font-family="sans-serif" font-weight="900" font-size="44">
+    <text x="140" y="196" fill="#fdba74">+</text>
+    <text x="352" y="196" fill="#7dd3fc">−</text>
+    <text x="146" y="356" fill="#7dd3fc">−</text>
+    <text x="348" y="356" fill="#fdba74">+</text>
+  </g>
+</svg>
