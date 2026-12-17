@@ -770,6 +770,146 @@
   }
 
 </style>
+<style>
+/* ── 寬螢幕（教室觸屏／桌機）放大 ─────────────────────────────
+   只在寬 ≥720px 且高 ≥500px 時生效：手機直式、橫式都不觸發，
+   手機版面與操作完全不變。主物件依螢幕高度等比例放大，
+   容器改吃滿寬度，訊息框收窄置中，後排也看得清。 */
+@media (min-width: 720px) and (min-height: 500px) {
+
+  /* 外殼：返回列吃滿寬度、標題放大 */
+  .shell-bar { max-width: min(97vw, 1680px); padding: 12px 20px 4px; gap: 16px; }
+  .shell-back { width: 54px; height: 54px; }
+  .shell-back svg { width: 27px; height: 27px; }
+  .shell-bar h2 { font-size: 29px; }
+
+  /* 主選單：三欄大卡 */
+  .menu-title h1 { font-size: clamp(54px, 6.5vw, 92px); }
+  .menu-list { grid-template-columns: repeat(3, 1fr); max-width: min(94vw, 1380px); gap: 20px; }
+  .menu-card { flex-direction: column; align-items: center; text-align: center;
+    padding: 28px 20px 24px; min-height: clamp(230px, 36dvh, 350px); }
+  .menu-card .art { width: min(17vw, 205px); height: auto; }
+  .menu-card .name { font-size: 34px; }
+  .menu-card .go { display: none; }
+  .menu-credit { font-size: 14px; }
+
+  /* ── 摩擦起電：--u 隨螢幕高度縮放的單位 ── */
+  .tool-friction { --u: min(0.85dvh, 0.58vw, 10.5px); }
+  .tool-friction .app { max-width: min(97vw, 1680px); padding: 6px 14px 10px; gap: 6px; }
+  .tool-friction .topbar { align-self: center; width: min(1120px, 100%); }
+  .tool-friction .switch button { min-height: 48px; font-size: clamp(16px, 1.5vw, 21px); }
+  .tool-friction .reset { width: 50px; height: 50px; font-size: 24px; }
+  .tool-friction .legend { font-size: 16px; gap: 22px; }
+  .tool-friction .legend .dot { width: 21px; height: 21px; font-size: 14px; }
+  .tool-friction .stage { border-radius: 30px; }
+  .tool-friction #f-rod { width: calc(var(--u) * 15.5); height: calc(var(--u) * 52); }
+  .tool-friction #f-rod .body { border-radius: calc(var(--u) * 3); }
+  .tool-friction #f-rod.glass .body { border-radius: calc(var(--u) * 7.75); }
+  .tool-friction #f-cloth { width: calc(var(--u) * 44); height: calc(var(--u) * 32); }
+  .tool-friction #f-cloth .body { border-radius: calc(var(--u) * 4); }
+  .tool-friction .obj .label { top: calc(var(--u) * -6.4); font-size: calc(var(--u) * 3.2); }
+  .tool-friction .obj .badge { bottom: calc(var(--u) * -6.4); font-size: calc(var(--u) * 3);
+    padding: calc(var(--u) * 0.45) calc(var(--u) * 2.2); }
+  .tool-friction .charge { width: calc(var(--u) * 4.8); height: calc(var(--u) * 4.8);
+    margin: calc(var(--u) * -2.4) 0 0 calc(var(--u) * -2.4); font-size: calc(var(--u) * 3.3); }
+  .tool-friction .fly { width: calc(var(--u) * 5.2); height: calc(var(--u) * 5.2);
+    margin: calc(var(--u) * -2.6) 0 0 calc(var(--u) * -2.6); font-size: calc(var(--u) * 3.6); }
+  .tool-friction #f-contactGlow { width: calc(var(--u) * 17); height: calc(var(--u) * 17);
+    margin: calc(var(--u) * -8.5) 0 0 calc(var(--u) * -8.5); }
+  .tool-friction #f-scope { right: calc(var(--u) * 2.4); bottom: calc(var(--u) * 3.4);
+    width: calc(var(--u) * 17); }
+  .tool-friction #f-scope .ball { width: calc(var(--u) * 4.4); height: calc(var(--u) * 4.4); }
+  .tool-friction #f-scope .stem { width: calc(var(--u) * 0.9); height: calc(var(--u) * 4.6);
+    margin-top: calc(var(--u) * -0.5); }
+  .tool-friction #f-scope .dome { width: calc(var(--u) * 13.8); height: calc(var(--u) * 16.8);
+    margin-top: calc(var(--u) * -2.4);
+    border-radius: calc(var(--u) * 6.9) calc(var(--u) * 6.9) calc(var(--u) * 2.2) calc(var(--u) * 2.2); }
+  .tool-friction #f-scope .plug { width: calc(var(--u) * 4); height: calc(var(--u) * 2.4); }
+  .tool-friction #f-scope .rod-in { width: calc(var(--u) * 0.75); height: calc(var(--u) * 4.7);
+    top: calc(var(--u) * 1.4); }
+  .tool-friction #f-scope .foil { top: calc(var(--u) * 6.1);
+    width: calc(var(--u) * 0.95); height: calc(var(--u) * 8.7); }
+  .tool-friction #f-foilL { left: calc(50% - var(--u) * 1.65); }
+  .tool-friction #f-foilR { left: calc(50% + var(--u) * 0.7); }
+  .tool-friction #f-scope .base { width: calc(var(--u) * 15.2); height: calc(var(--u) * 1.45);
+    margin-top: calc(var(--u) * -0.35); }
+  .tool-friction #f-scope .scope-label { margin-top: calc(var(--u) * 0.9);
+    font-size: calc(var(--u) * 2.55); }
+  .tool-friction .msg { align-self: center; width: min(1020px, 100%); height: 62px;
+    font-size: clamp(19px, 1.9vw, 26px); border-radius: 20px; }
+
+  /* ── 感應起電：容器吃滿寬度；場景改橫式由 JS 切換 viewBox ── */
+  .tool-induction .app { max-width: min(97vw, 1720px); padding: 4px 16px 10px; }
+  .tool-induction .top { width: min(1280px, 100%); margin: 0 auto; min-height: 50px; }
+  .tool-induction .legend { font-size: 18px; gap: 22px; }
+  .tool-induction .legend .dot { width: 25px; height: 25px; font-size: 16px; }
+  .tool-induction #i-btnReset { min-height: 48px; padding: 9px 22px; font-size: 17px; }
+  .tool-induction .prompt { justify-self: center; width: min(1020px, 100%);
+    height: 66px; margin: 6px 0 0; padding: 8px 26px; border-radius: 22px;
+    font-size: clamp(21px, 2vw, 29px); line-height: 1.4; white-space: normal; }
+
+  /* ── 接觸起電：球與棒依螢幕高度放大 ── */
+  .tool-contact .app { max-width: min(97vw, 1680px); }
+  .tool-contact .topbar { width: min(1280px, 100%); margin: 0 auto; padding: 8px 10px 2px; }
+  .tool-contact .legend { font-size: 16px; gap: 22px; }
+  .tool-contact .dot { width: 24px; height: 24px; font-size: 16px; }
+  .tool-contact .reset { min-height: 48px; padding: 0 22px; font-size: 16px; }
+  .tool-contact .stage {
+    --sphere: min(46dvh, 38vw, 640px);
+    --rodh: calc(var(--sphere) * 1.02);
+  }
+  .tool-contact .label { font-size: 18px; }
+  .tool-contact .sphere-label { left: 63%; top: calc(47% - var(--sphere) / 2 - 46px);
+    font-size: clamp(20px, 2.7dvh, 29px); font-weight: 700; color: #dbe4ff; }
+  .tool-contact .stand-label { left: 63%;
+    top: calc(47% + var(--sphere) / 2 + var(--sphere) * 0.22 - 12px); font-size: 15px; }
+  .tool-contact .sphere { left: 63%; top: 47%; }
+  .tool-contact .particle { width: calc(var(--sphere) * 0.115); height: calc(var(--sphere) * 0.115);
+    margin: calc(var(--sphere) * -0.0575) 0 0 calc(var(--sphere) * -0.0575);
+    font-size: calc(var(--sphere) * 0.068); }
+  .tool-contact .stand { left: 63%; top: calc(47% + var(--sphere) / 2 - 18px); }
+  .tool-contact .stand .neck { width: calc(var(--sphere) * 0.34); height: calc(var(--sphere) * 0.20); }
+  .tool-contact .stand .base { width: calc(var(--sphere) * 0.55); height: calc(var(--sphere) * 0.04); }
+  .tool-contact .rod-wrap { width: calc(var(--sphere) * 0.27); top: 45%; }
+  .tool-contact .rod .sign { font-size: calc(var(--sphere) * 0.095); }
+  .tool-contact .rod-handle { width: calc(var(--sphere) * 0.10); height: calc(var(--sphere) * 0.11);
+    bottom: calc(var(--sphere) * -0.10); }
+  .tool-contact .rod-caption { top: calc(100% + var(--sphere) * 0.13);
+    width: max-content; max-width: 280px; transform: translateX(-42%);
+    display: flex; align-items: baseline; gap: 10px; }
+  .tool-contact .rod-caption .name { font-size: 18px; white-space: nowrap; }
+  .tool-contact .rod-caption .hint { margin-top: 0; font-size: 13.5px; }
+  .tool-contact .rod-caption .hint br { display: none; }
+  .tool-contact .flyer { width: calc(var(--sphere) * 0.13); height: calc(var(--sphere) * 0.13);
+    margin: calc(var(--sphere) * -0.065) 0 0 calc(var(--sphere) * -0.065);
+    font-size: calc(var(--sphere) * 0.075); }
+  .tool-contact .scope { right: 28px; top: 10px; width: calc(var(--sphere) * 0.40); }
+  .tool-contact .scope .knob { width: calc(var(--sphere) * 0.12); height: calc(var(--sphere) * 0.12); }
+  .tool-contact .scope .neck { width: calc(var(--sphere) * 0.03); height: calc(var(--sphere) * 0.05);
+    margin-top: calc(var(--sphere) * -0.01); }
+  .tool-contact .scope .dome { width: calc(var(--sphere) * 0.36); height: calc(var(--sphere) * 0.47);
+    margin-top: calc(var(--sphere) * -0.005);
+    border-radius: calc(var(--sphere) * 0.18) calc(var(--sphere) * 0.18)
+                   calc(var(--sphere) * 0.05) calc(var(--sphere) * 0.05); }
+  .tool-contact .scope .dome::before { left: calc(var(--sphere) * 0.04); top: calc(var(--sphere) * 0.07);
+    width: calc(var(--sphere) * 0.04); height: calc(var(--sphere) * 0.25); }
+  .tool-contact .scope .plug { width: calc(var(--sphere) * 0.12); height: calc(var(--sphere) * 0.065); }
+  .tool-contact .scope .stem { width: calc(var(--sphere) * 0.024); height: calc(var(--sphere) * 0.19); }
+  .tool-contact .scope .pivot { width: calc(var(--sphere) * 0.042); height: calc(var(--sphere) * 0.042);
+    top: calc(var(--sphere) * 0.175); margin-left: calc(var(--sphere) * -0.021); }
+  .tool-contact .scope .leaf { top: calc(var(--sphere) * 0.195);
+    width: calc(var(--sphere) * 0.048); height: calc(var(--sphere) * 0.215); }
+  .tool-contact .scope .leaf-l { margin-left: calc(var(--sphere) * -0.054); }
+  .tool-contact .scope .leaf-r { margin-left: calc(var(--sphere) * 0.006); }
+  .tool-contact .scope .foot { width: calc(var(--sphere) * 0.40); height: calc(var(--sphere) * 0.042);
+    margin-top: calc(var(--sphere) * 0.012); }
+  .tool-contact .scope .cap { margin-top: calc(var(--sphere) * 0.03);
+    font-size: calc(var(--sphere) * 0.07); }
+  .tool-contact .prompt { align-self: center; width: min(1020px, calc(100% - 28px));
+    height: 66px; margin: 6px 0 calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    font-size: clamp(20px, 2vw, 28px); border-radius: 22px; }
+}
+</style>
 </head>
 <body>
 
@@ -938,10 +1078,10 @@
       </g>
 
       <!-- insulating stand -->
-      <g>
+      <g id="i-stand">
         <path d="M254 381 L296 381 L306 492 L244 492 Z" fill="rgba(148,163,255,.13)" stroke="rgba(165,180,252,.4)" stroke-width="1.5"/>
         <rect x="216" y="492" width="118" height="13" rx="6.5" fill="rgba(148,163,255,.18)" stroke="rgba(165,180,252,.4)"/>
-        <text x="275" y="532" text-anchor="middle" class="svg-small" font-size="16">絕緣支架</text>
+        <text id="i-standLabel" x="275" y="532" text-anchor="middle" class="svg-small" font-size="16">絕緣支架</text>
       </g>
 
       <!-- ground wire + switch + earth -->
@@ -966,7 +1106,7 @@
       <g id="i-flowDots"></g>
 
       <!-- conductor sphere -->
-      <g>
+      <g id="i-sphereWrap">
         <circle id="i-sphereBody" cx="275" cy="285" r="102" fill="url(#i-sphereGrad)" stroke="rgba(199,210,254,.75)" stroke-width="2.5"/>
         <ellipse cx="236" cy="227" rx="42" ry="20" fill="rgba(255,255,255,.15)" transform="rotate(-28 236 227)"/>
         <g clip-path="url(#i-sphereClip)">
@@ -1259,7 +1399,8 @@ function initFriction() {
     var dx = Math.max(r.x - bx, 0, bx - (r.x + r.w));
     var dy = Math.max(r.y - by, 0, by - (r.y + r.h));
     var dist = Math.hypot(dx, dy);
-    return Math.max(0, Math.min(1, 1 - (dist - 6) / 95));
+    var range = stage.clientWidth > 700 ? 160 : 95; /* 寬螢幕物件放大，感應距離跟著放大 */
+    return Math.max(0, Math.min(1, 1 - (dist - 6) / range));
   }
   function updateScope() {
     var sr = stage.getBoundingClientRect();
@@ -1322,8 +1463,9 @@ function initFriction() {
   function clampPos(who) {
     var el = who === "rod" ? rodEl : clothEl;
     var W = stage.clientWidth, H = stage.clientHeight;
+    var m = W > 700 ? 46 : 36; /* 寬螢幕標籤／徽章放大，上下留白跟著放大 */
     pos[who].x = Math.max(4, Math.min(W - el.offsetWidth - 4, pos[who].x));
-    pos[who].y = Math.max(36, Math.min(H - el.offsetHeight - 36, pos[who].y));
+    pos[who].y = Math.max(m, Math.min(H - el.offsetHeight - m, pos[who].y));
   }
   function homePositions() {
     var W = stage.clientWidth, H = stage.clientHeight;
@@ -1517,6 +1659,54 @@ function initInduction() {
   var NEAR_AT = 0.62;
   var CX = 275, CY = 285;
 
+  /* 寬螢幕橫式場景：物理與座標邏輯不變，只把各群組重新擺位放大，
+     球從畫面高約 28% 放大到約 58%，教室後排看得清。
+     手機（直／橫）不觸發，維持原直式場景。 */
+  var wideMQ = window.matchMedia("(min-width: 720px) and (min-height: 500px)");
+  var LAYOUTS = {
+    portrait: {
+      vb: "0 0 430 720", travel: 68, rodBase: [0, 0], rodScale: 1,
+      sphere: "", stand: "", standLabel: "", scope: "", ground: "",
+      wire: "M332 359 L362 435", wireW: 3,
+      flow: [[332,359],[362,435],[362,472],[362,532]],
+      field: ["M160 215 Q 178 227 190 245", "M162 285 L 170 285", "M160 355 Q 178 343 190 325"]
+    },
+    wide: {
+      vb: "0 0 1080 620", travel: 195, rodBase: [10, -140], rodScale: 1.3,
+      sphere: "translate(61 -210) scale(1.76)",
+      stand: "translate(229 12) scale(1.15)", standLabel: "translate(0 -12)",
+      scope: "translate(363 -19) scale(1.55)",
+      ground: "translate(381 -137) scale(1.2)",
+      wire: "M660 430 L815 385", wireW: 4.5,
+      flow: [[660,430],[815,385],[815,429],[815,501]],
+      field: ["M330 215 Q 345 235 358 255", "M332 292 L 356 292", "M330 370 Q 345 350 358 330"]
+    }
+  };
+  var layout = LAYOUTS.portrait;
+  var flowPath = layout.flow;
+  function applyLayout() {
+    layout = wideMQ.matches ? LAYOUTS.wide : LAYOUTS.portrait;
+    ROD_TRAVEL = layout.travel;
+    flowPath = layout.flow;
+    $("i-scene").setAttribute("viewBox", layout.vb);
+    var groups = [["i-sphereWrap", layout.sphere], ["i-stand", layout.stand],
+                  ["i-standLabel", layout.standLabel], ["i-scope", layout.scope],
+                  ["i-groundSwitch", layout.ground]];
+    groups.forEach(function (pair) {
+      var node = $(pair[0]);
+      if (pair[1]) node.setAttribute("transform", pair[1]);
+      else node.removeAttribute("transform");
+    });
+    var wire = $("i-groundWire");
+    wire.setAttribute("d", layout.wire);
+    wire.setAttribute("stroke-width", layout.wireW);
+    var paths = document.querySelectorAll("#i-fieldLines path");
+    paths.forEach(function (p, i) { p.setAttribute("d", layout.field[i]); });
+    if (typeof flowDots !== "undefined") {
+      flowDots.forEach(function (d) { d.setAttribute("r", wideMQ.matches ? 9 : 6.5); });
+    }
+  }
+
   var SVGNS = "http://www.w3.org/2000/svg";
   function el(name, attrs, parent){
     var n = document.createElementNS(SVGNS, name);
@@ -1548,8 +1738,7 @@ function initInduction() {
   var rodSignEls = [];
   for(var i=0;i<4;i++) rodSignEls.push(el("text",{x:57, y:198+i*68}, $("i-rodSigns")));
 
-  /* electron flow along the ground wire */
-  var flowPath = [[332,359],[362,435],[362,472],[362,532]];
+  /* electron flow along the ground wire (path set by applyLayout) */
   var flowDots = [];
   for(var j=0;j<7;j++){
     flowDots.push(el("circle",{r:6.5, fill:"#7dd3fc", stroke:"#e0f2fe","stroke-width":1.5, opacity:0}, $("i-flowDots")));
@@ -1661,7 +1850,12 @@ function initInduction() {
   /* rod: drag with finger or mouse; a tap flips + / - */
   var scene = $("i-scene"), rodGroup = $("i-rodGroup");
   var dragging=false, dragStartX=0, dragStartRodX=0, downAt=0, movedPx=0;
-  function svgScale(){ return 430 / scene.getBoundingClientRect().width; }
+  function svgScale(){
+    var r = scene.getBoundingClientRect();
+    if (!wideMQ.matches) return 430 / r.width; /* 手機維持原本手感 */
+    var vb = scene.viewBox.baseVal;
+    return 1 / Math.min(r.width / vb.width, r.height / vb.height);
+  }
   rodGroup.addEventListener("pointerdown", function(e){
     dragging=true; movedPx=0; downAt=performance.now();
     dragStartX=e.clientX; dragStartRodX=S.rodX;
@@ -1696,7 +1890,8 @@ function initInduction() {
       S.rodX += reduced ? diff : diff*0.14;
       if(Math.abs(diff)<0.001) S.rodX = S.rodTarget;
     }
-    rodGroup.setAttribute("transform","translate("+(S.rodX*ROD_TRAVEL)+",0)");
+    rodGroup.setAttribute("transform",
+      "translate("+(layout.rodBase[0]+S.rodX*ROD_TRAVEL)+" "+layout.rodBase[1]+") scale("+layout.rodScale+")");
     $("i-fieldLines").setAttribute("opacity", Math.max(0,(S.rodX-0.4)/0.6)*0.85);
 
     var nearNow = S.rodX >= NEAR_AT;
@@ -1744,6 +1939,8 @@ function initInduction() {
 
     requestAnimationFrame(frame);
   }
+  applyLayout();
+  if (wideMQ.addEventListener) wideMQ.addEventListener("change", applyLayout);
   render();
   requestAnimationFrame(frame);
 })();
@@ -1755,7 +1952,10 @@ function initContact() {
   /* ---------- constants ---------- */
   var PROTONS = 10;
   var ROD_FULL = 8;
-  var ROD_W = 58;
+  /* 寬螢幕時棒子與球放大，距離門檻跟著球徑縮放；手機維持原值 */
+  function wideK() {
+    return stage.clientWidth > 700 ? sphere.offsetWidth / 215 : 1;
+  }
 
   /* proton homes (unit circle coords, fixed forever) */
   var protonPos = [
@@ -1848,7 +2048,7 @@ function initContact() {
   function measure() {
     var sr = stage.getBoundingClientRect();
     var br = sphere.getBoundingClientRect();
-    contactX = (br.left - sr.left) - ROD_W + 5; // slight touch overlap
+    contactX = (br.left - sr.left) - rodWrap.offsetWidth + 5; // slight touch overlap
   }
   function gap() { return contactX - rodX; }
 
@@ -1875,7 +2075,7 @@ function initContact() {
     var shift = 0;
     if (!inContact) {
       var g = gap();
-      var prox = Math.max(0, Math.min(1, 1 - g / 95));
+      var prox = Math.max(0, Math.min(1, 1 - g / (95 * wideK())));
       shift = prox * 0.30 * (rodCharge < 0 ? 1 : -1);
     }
 
@@ -1942,7 +2142,7 @@ function initContact() {
     var done = 0;
     for (var i = 0; i < n; i++) {
       (function (i) {
-        var off = (i - (n - 1) / 2) * 34;
+        var off = (i - (n - 1) / 2) * 34 * wideK();
         var delay = i * 150;
         var into = electronsIn > 0;
         var from = into ? { x: cx - 26, y: cy + off } : { x: cx + 30, y: cy + off };
@@ -2007,8 +2207,8 @@ function initContact() {
     if (gap() > 26) contactArmed = true;
 
     if (!inContact && !flowing && hasMoved) {
-      if (gap() < 120 && phase !== "separated") setPhase("near");
-      else if (gap() >= 120 && (phase === "near")) setPhase(sphereNet !== 0 ? "separated" : "away");
+      if (gap() < 120 * wideK() && phase !== "separated") setPhase("near");
+      else if (gap() >= 120 * wideK() && (phase === "near")) setPhase(sphereNet !== 0 ? "separated" : "away");
     }
     renderElectrons();
   }
@@ -2075,7 +2275,10 @@ function initContact() {
     hasContacted = false;
     hasMoved = false;
     measure();
-    rodX = Math.max(10, contactX - 165);
+    /* 寬螢幕：棒子從左側出發，拖曳行程拉長，示範動作看得清 */
+    rodX = stage.clientWidth > 700
+      ? Math.max(28, contactX * 0.16)
+      : Math.max(10, contactX - 165);
     placeRod();
     renderRod();
     renderElectrons();
