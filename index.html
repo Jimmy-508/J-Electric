@@ -109,6 +109,85 @@
 
 </style>
 <style>
+/* ── 驗電瓶（統一模組）：金屬球 → 金屬桿 → 玻璃罩 → 兩片金箔 ──
+   摩擦／接觸兩頁共用同一份 HTML+CSS；感應頁在 SVG 內依相同比例繪製。
+   內部電荷點由 escopeSet() 依影響強度移動：負電體靠近，電子被推到金箔；
+   正電體靠近，電子被吸到金屬球；金箔張角隨距離與電量連續變化。 */
+.escope {
+  position: relative; width: 84px; z-index: 6;
+  cursor: grab; touch-action: none; will-change: transform;
+  container-type: inline-size;
+  -webkit-user-select: none; user-select: none;
+}
+.escope.dragging { cursor: grabbing; z-index: 30; }
+.escope .es-body { position: relative; width: 100%; aspect-ratio: 84 / 132; }
+.escope .es-knob {
+  position: absolute; left: 50%; top: 0; width: 29%; aspect-ratio: 1;
+  transform: translateX(-50%); border-radius: 50%; z-index: 4;
+  background: radial-gradient(circle at 35% 30%, #fde68a, #d97706 75%);
+  box-shadow: 0 0 12px rgba(245,158,11,.55);
+}
+.escope .es-stem {
+  position: absolute; left: 50%; top: 14%; width: 6%; height: 18%;
+  transform: translateX(-50%); z-index: 3;
+  background: linear-gradient(90deg, #fcd34d, #b45309);
+}
+.escope .es-dome {
+  position: absolute; left: 4.8%; top: 24%; width: 90.4%; height: 70%; z-index: 1;
+  border: 1.5px solid rgba(186,230,253,.5);
+  border-radius: 50% 50% 14% 14% / 34% 34% 9% 9%;
+  background: linear-gradient(115deg, rgba(186,230,253,.14), rgba(186,230,253,.03) 45%, rgba(186,230,253,.10));
+  box-shadow: inset 0 0 24px rgba(125,211,252,.12);
+}
+.escope .es-plug {
+  position: absolute; left: 50%; top: 23%; width: 26%; height: 9.5%; z-index: 3;
+  transform: translateX(-50%);
+  background: #2b2f55; border: 1px solid rgba(255,255,255,.25);
+  border-radius: 4px 4px 7px 7px;
+}
+.escope .es-rodin {
+  position: absolute; left: 50%; top: 30%; width: 5%; height: 18%; z-index: 2;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #fcd34d, #b45309);
+}
+/* 未受影響時兩片平行下垂；受影響時各往外張開成 V 形，角度由 JS 依距離設定 */
+.escope .es-foil {
+  position: absolute; top: 47%; width: 6%; height: 37%; z-index: 2;
+  border-radius: 2px 2px 4px 4px;
+  background: linear-gradient(180deg, #fef9c3, #fde68a 60%, #fcd34d);
+  box-shadow: 0 0 6px rgba(253,224,71,.4);
+  transform-origin: 50% 0;
+  transition: transform .35s cubic-bezier(.34,1.4,.64,1);
+}
+.escope .es-foil-l { left: 39.3%; }
+.escope .es-foil-r { left: 54.7%; }
+.escope .es-base {
+  position: absolute; left: 0; top: 92.5%; width: 100%; height: 6%; z-index: 2;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #3b4070, #23264a);
+  border: 1px solid rgba(255,255,255,.16);
+}
+.escope .es-label {
+  margin-top: 5px; text-align: center; font-weight: 700; color: #dfe6ff;
+  font-size: 13px; font-size: 15.5cqw;
+  text-shadow: 0 2px 10px rgba(0,0,0,.8); white-space: nowrap;
+}
+/* 驗電瓶內部電荷：質子固定，電子在金屬球與金箔之間移動 */
+.escope .es-dot {
+  position: absolute; width: 11.5%; aspect-ratio: 1; z-index: 5;
+  transform: translate(-50%,-50%); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-size: 10.5cqw; font-weight: 900; color: #fff; line-height: 1;
+  pointer-events: none;
+  transition: left .45s ease, top .45s ease;
+}
+.escope .es-dot.p { background: radial-gradient(circle at 35% 30%, #ffb37a, #ea580c 72%); box-shadow: 0 0 6px rgba(249,115,22,.6); }
+.escope .es-dot.e { background: radial-gradient(circle at 35% 30%, #a5ecff, #0284c7 72%); box-shadow: 0 0 7px rgba(56,189,248,.7); }
+@media (prefers-reduced-motion: reduce) {
+  .escope .es-foil, .escope .es-dot { transition: none; }
+}
+</style>
+<style>
 /* 摩擦起電（原教具樣式，範圍限定） */
 
   /* 觸控不出現方框：一開始就全域關閉 */
@@ -302,64 +381,8 @@
     pointer-events: none; z-index: 40;
   }
 
-  /* ── 驗電器 ─────────────────────────────────────── */
-  .tool-friction #f-scope {
-    position: absolute; left: 0; top: 0;
-    width: 84px; z-index: 5; cursor: grab; touch-action: none;
-    display: flex; flex-direction: column; align-items: center;
-    will-change: transform;
-  }
-  .tool-friction #f-scope.dragging { cursor: grabbing; z-index: 30; }
-  .tool-friction #f-scope .ball {
-    width: 24px; height: 24px; border-radius: 50%; z-index: 3;
-    background: radial-gradient(circle at 35% 30%, #fde68a, #d97706 75%);
-    box-shadow: 0 0 12px rgba(245,158,11,.55);
-  }
-  .tool-friction #f-scope .stem {
-    width: 5px; height: 28px; margin-top: -3px; z-index: 2;
-    background: linear-gradient(90deg, #fcd34d, #b45309);
-  }
-  .tool-friction #f-scope .dome {
-    position: relative;
-    width: 76px; height: 92px; margin-top: -14px;
-    border: 1.5px solid rgba(186,230,253,.5);
-    border-radius: 38px 38px 12px 12px;
-    background: linear-gradient(115deg, rgba(186,230,253,.14), rgba(186,230,253,.03) 45%, rgba(186,230,253,.10));
-    box-shadow: inset 0 0 24px rgba(125,211,252,.12);
-  }
-  .tool-friction #f-scope .plug {
-    position: absolute; top: -2px; left: 50%; transform: translateX(-50%);
-    width: 22px; height: 13px; z-index: 2;
-    background: #2b2f55; border: 1px solid rgba(255,255,255,.25);
-    border-radius: 4px 4px 7px 7px;
-  }
-  .tool-friction #f-scope .rod-in {
-    position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
-    width: 4px; height: 26px;
-    background: linear-gradient(90deg, #fcd34d, #b45309);
-  }
-  .tool-friction #f-scope .foil {
-    position: absolute; top: 34px;
-    width: 5px; height: 48px;
-    border-radius: 2px 2px 4px 4px;
-    background: linear-gradient(180deg, #fef9c3, #fde68a 60%, #fcd34d);
-    box-shadow: 0 0 6px rgba(253,224,71,.4);
-    transform-origin: 50% 0;
-    transition: transform .4s cubic-bezier(.34,1.4,.64,1);
-  }
-  /* 未帶電時兩片平行下垂、彼此分開；帶電時各往外張開成 V 形 */
-  .tool-friction #f-foilL { left: calc(50% - 9px); }
-  .tool-friction #f-foilR { left: calc(50% + 4px); }
-  .tool-friction #f-scope .base {
-    width: 84px; height: 8px; margin-top: -2px;
-    border-radius: 4px;
-    background: linear-gradient(180deg, #3b4070, #23264a);
-    border: 1px solid rgba(255,255,255,.16);
-  }
-  .tool-friction #f-scope .scope-label {
-    margin-top: 5px; font-size: 13px; font-weight: 700; color: #dfe6ff;
-    text-shadow: 0 2px 10px rgba(0,0,0,.8);
-  }
+  /* ── 驗電瓶定位（模組樣式見 .escope）── */
+  .tool-friction #f-scope { position: absolute; left: 0; top: 0; }
 
   /* ── 底部訊息框：固定高度，不跳動 ─────────────────── */
   .tool-friction .msg {
@@ -377,7 +400,6 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .tool-friction .charge.pop { animation: none; }
-    .tool-friction #f-scope .foil { transition: none; }
   }
 
 </style>
@@ -631,78 +653,8 @@
     box-shadow: 0 0 14px rgba(56,189,248,.95);
   }
 
-  /* electroscope, top-right corner:
-     metal knob → stem through insulating plug → two thin gold leaves */
-  .tool-contact .scope {
-    position: absolute; right: 4px; top: 4px;
-    width: 66px; text-align: center; z-index: 6;
-    cursor: grab; touch-action: none; will-change: transform;
-  }
-  .tool-contact .scope .knob {
-    width: 20px; height: 20px; margin: 0 auto; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #fef3c7, #f59e0b 72%, #b45309);
-    box-shadow: 0 0 12px rgba(245,158,11,.5);
-    position: relative; z-index: 3;
-  }
-  /* short metal neck between knob and glass dome */
-  .tool-contact .scope .neck {
-    width: 5px; height: 9px; margin: -2px auto 0;
-    background: linear-gradient(90deg, #94a3b8, #e2e8f0 45%, #64748b);
-    position: relative; z-index: 2;
-  }
-  .tool-contact .scope .dome {
-    width: 60px; height: 78px; margin: -1px auto 0;
-    border: 1.5px solid rgba(191,219,254,.45);
-    border-radius: 30px 30px 9px 9px;
-    background: linear-gradient(160deg, rgba(191,219,254,.13), rgba(30,45,95,.16));
-    position: relative; overflow: hidden;
-  }
-  /* glass highlight */
-  .tool-contact .scope .dome::before {
-    content: ""; position: absolute; left: 7px; top: 12px;
-    width: 7px; height: 42px; border-radius: 999px;
-    background: linear-gradient(180deg, rgba(255,255,255,.30), rgba(255,255,255,0));
-    transform: rotate(7deg);
-  }
-  /* insulating plug the stem passes through */
-  .tool-contact .scope .plug {
-    position: absolute; left: 50%; top: 0;
-    width: 20px; height: 11px; transform: translateX(-50%);
-    clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
-    background: linear-gradient(180deg, #475569, #1e293b);
-    z-index: 2;
-  }
-  .tool-contact .scope .stem {
-    position: absolute; left: 50%; top: 0; width: 4px; height: 32px;
-    transform: translateX(-50%); border-radius: 2px;
-    background: linear-gradient(90deg, #94a3b8, #e2e8f0 45%, #64748b);
-    z-index: 1;
-  }
-  /* pivot where the leaves hang */
-  .tool-contact .scope .pivot {
-    position: absolute; left: 50%; top: 29px;
-    width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #fef3c7, #d97706 78%);
-    z-index: 3;
-  }
-  /* two thin gold-foil strips: parallel and close when uncharged,
-     symmetric V about the pivot when charged (angle set in JS) */
-  .tool-contact .scope .leaf {
-    position: absolute; left: 50%; top: 32px;
-    width: 8px; height: 36px;
-    border-radius: 1px 1px 4px 4px;
-    background: linear-gradient(90deg, #d97706, #fde68a 38%, #fef3c7 55%, #fbbf24 82%, #b45309);
-    box-shadow: 0 1px 4px rgba(0,0,0,.35);
-    transition: transform .7s cubic-bezier(.3,.8,.3,1.08);
-    z-index: 2;
-  }
-  .tool-contact .scope .leaf-l { margin-left: -9px; transform-origin: 100% 0; }
-  .tool-contact .scope .leaf-r { margin-left: 1px;  transform-origin: 0 0; }
-  .tool-contact .scope .foot {
-    width: 66px; height: 7px; margin: 2px auto 0; border-radius: 3px;
-    background: linear-gradient(180deg, rgba(165,180,252,.55), rgba(71,85,140,.45));
-  }
-  .tool-contact .scope .cap { margin-top: 5px; font-size: 12px; color: #aebadd; letter-spacing: .08em; }
+  /* 驗電瓶：右上角（模組樣式見 .escope） */
+  .tool-contact #c-scope { position: absolute; right: 4px; top: 4px; }
 
   /* ── fixed-height observation prompt: never jumps ── */
   .tool-contact .prompt {
@@ -768,23 +720,6 @@
   .tool-friction #f-contactGlow { width: calc(var(--u) * 17); height: calc(var(--u) * 17);
     margin: calc(var(--u) * -8.5) 0 0 calc(var(--u) * -8.5); }
   .tool-friction #f-scope { width: calc(var(--u) * 17); }
-  .tool-friction #f-scope .ball { width: calc(var(--u) * 4.4); height: calc(var(--u) * 4.4); }
-  .tool-friction #f-scope .stem { width: calc(var(--u) * 0.9); height: calc(var(--u) * 4.6);
-    margin-top: calc(var(--u) * -0.5); }
-  .tool-friction #f-scope .dome { width: calc(var(--u) * 13.8); height: calc(var(--u) * 16.8);
-    margin-top: calc(var(--u) * -2.4);
-    border-radius: calc(var(--u) * 6.9) calc(var(--u) * 6.9) calc(var(--u) * 2.2) calc(var(--u) * 2.2); }
-  .tool-friction #f-scope .plug { width: calc(var(--u) * 4); height: calc(var(--u) * 2.4); }
-  .tool-friction #f-scope .rod-in { width: calc(var(--u) * 0.75); height: calc(var(--u) * 4.7);
-    top: calc(var(--u) * 1.4); }
-  .tool-friction #f-scope .foil { top: calc(var(--u) * 6.1);
-    width: calc(var(--u) * 0.95); height: calc(var(--u) * 8.7); }
-  .tool-friction #f-foilL { left: calc(50% - var(--u) * 1.65); }
-  .tool-friction #f-foilR { left: calc(50% + var(--u) * 0.7); }
-  .tool-friction #f-scope .base { width: calc(var(--u) * 15.2); height: calc(var(--u) * 1.45);
-    margin-top: calc(var(--u) * -0.35); }
-  .tool-friction #f-scope .scope-label { margin-top: calc(var(--u) * 0.9);
-    font-size: calc(var(--u) * 2.55); }
   .tool-friction .msg { height: 62px;
     font-size: clamp(19px, 1.9vw, 26px); border-radius: 20px; }
 
@@ -822,28 +757,7 @@
   .tool-contact .flyer { width: calc(var(--sphere) * 0.13); height: calc(var(--sphere) * 0.13);
     margin: calc(var(--sphere) * -0.065) 0 0 calc(var(--sphere) * -0.065);
     font-size: calc(var(--sphere) * 0.075); }
-  .tool-contact .scope { right: 8px; top: 6px; width: calc(var(--sphere) * 0.40); }
-  .tool-contact .scope .knob { width: calc(var(--sphere) * 0.12); height: calc(var(--sphere) * 0.12); }
-  .tool-contact .scope .neck { width: calc(var(--sphere) * 0.03); height: calc(var(--sphere) * 0.05);
-    margin-top: calc(var(--sphere) * -0.01); }
-  .tool-contact .scope .dome { width: calc(var(--sphere) * 0.36); height: calc(var(--sphere) * 0.47);
-    margin-top: calc(var(--sphere) * -0.005);
-    border-radius: calc(var(--sphere) * 0.18) calc(var(--sphere) * 0.18)
-                   calc(var(--sphere) * 0.05) calc(var(--sphere) * 0.05); }
-  .tool-contact .scope .dome::before { left: calc(var(--sphere) * 0.04); top: calc(var(--sphere) * 0.07);
-    width: calc(var(--sphere) * 0.04); height: calc(var(--sphere) * 0.25); }
-  .tool-contact .scope .plug { width: calc(var(--sphere) * 0.12); height: calc(var(--sphere) * 0.065); }
-  .tool-contact .scope .stem { width: calc(var(--sphere) * 0.024); height: calc(var(--sphere) * 0.19); }
-  .tool-contact .scope .pivot { width: calc(var(--sphere) * 0.042); height: calc(var(--sphere) * 0.042);
-    top: calc(var(--sphere) * 0.175); margin-left: calc(var(--sphere) * -0.021); }
-  .tool-contact .scope .leaf { top: calc(var(--sphere) * 0.195);
-    width: calc(var(--sphere) * 0.048); height: calc(var(--sphere) * 0.215); }
-  .tool-contact .scope .leaf-l { margin-left: calc(var(--sphere) * -0.054); }
-  .tool-contact .scope .leaf-r { margin-left: calc(var(--sphere) * 0.006); }
-  .tool-contact .scope .foot { width: calc(var(--sphere) * 0.40); height: calc(var(--sphere) * 0.042);
-    margin-top: calc(var(--sphere) * 0.012); }
-  .tool-contact .scope .cap { margin-top: calc(var(--sphere) * 0.03);
-    font-size: calc(var(--sphere) * 0.07); }
+  .tool-contact #c-scope { right: 8px; top: 6px; width: calc(var(--sphere) * 0.40); }
   .tool-contact .prompt {
     height: 66px; margin: 6px 0 calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
     font-size: clamp(20px, 2vw, 28px); border-radius: 22px; }
@@ -906,14 +820,14 @@
 
 <section class="shell-view" id="view-friction" hidden>
   <header class="shell-bar">
+    <button class="shell-icon-btn" type="button" data-back aria-label="返回主選單"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 L7.5 12 L14.5 19"/></svg></button>
     <h2>摩擦起電</h2>
     <div class="shell-right">
       <div class="shell-legend" aria-label="圖例">
         <span><span class="dot p">+</span>質子</span>
         <span><span class="dot e">−</span>電子</span>
       </div>
-      <button class="shell-icon-btn" type="button" data-reset="friction" aria-label="重置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
-      <button class="shell-icon-btn" type="button" data-back aria-label="返回主選單"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 L7.5 12 L14.5 19"/></svg></button>
+            <button class="shell-icon-btn" type="button" data-reset="friction" aria-label="重置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
     </div>
   </header>
   <div class="shell-tool tool-friction">
@@ -940,17 +854,18 @@
       <div class="badge" id="f-clothBadge">中性</div>
     </div>
 
-    <div id="f-scope" role="img" aria-label="驗電器，可拖曳">
-      <div class="ball" id="f-scopeBall"></div>
-      <div class="stem"></div>
-      <div class="dome">
-        <div class="plug"></div>
-        <div class="rod-in"></div>
-        <div class="foil" id="f-foilL"></div>
-        <div class="foil" id="f-foilR"></div>
+    <div class="escope" id="f-scope" role="img" aria-label="驗電瓶，可拖曳">
+      <div class="es-body">
+        <div class="es-dome"></div>
+        <div class="es-plug"></div>
+        <div class="es-rodin"></div>
+        <div class="es-foil es-foil-l"></div>
+        <div class="es-foil es-foil-r"></div>
+        <div class="es-stem"></div>
+        <div class="es-knob"></div>
+        <div class="es-base"></div>
       </div>
-      <div class="base"></div>
-      <div class="scope-label">驗電器</div>
+      <div class="es-label">驗電瓶</div>
     </div>
   </div>
 
@@ -961,14 +876,14 @@
 
 <section class="shell-view" id="view-induction" hidden>
   <header class="shell-bar">
+    <button class="shell-icon-btn" type="button" data-back aria-label="返回主選單"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 L7.5 12 L14.5 19"/></svg></button>
     <h2>感應起電</h2>
     <div class="shell-right">
       <div class="shell-legend" aria-label="圖例">
         <span><span class="dot p">+</span>質子</span>
         <span><span class="dot e">−</span>電子</span>
       </div>
-      <button class="shell-icon-btn" type="button" data-reset="induction" aria-label="重置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
-      <button class="shell-icon-btn" type="button" data-back aria-label="返回主選單"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 L7.5 12 L14.5 19"/></svg></button>
+            <button class="shell-icon-btn" type="button" data-reset="induction" aria-label="重置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
     </div>
   </header>
   <div class="shell-tool tool-induction">
@@ -977,7 +892,7 @@
 <main class="app">
   <div class="stage">
     <svg id="i-scene" viewBox="0 0 430 720" preserveAspectRatio="xMidYMid meet"
-         role="img" aria-label="感應起電實驗台：可拖曳的帶電棒、金屬球、接地開關與驗電器">
+         role="img" aria-label="感應起電實驗台：可拖曳的帶電棒、金屬球、接地開關與驗電瓶">
       <defs>
         <radialGradient id="i-sphereGrad" cx="38%" cy="32%" r="80%">
           <stop offset="0%" stop-color="#e8ecff" stop-opacity=".26"/>
@@ -1003,18 +918,20 @@
         <path d="M160 355 Q 178 343 190 325"/>
       </g>
 
-      <!-- electroscope, small, top-right corner -->
+      <!-- 驗電瓶：右上角，與摩擦起電同一模組比例 -->
       <g id="i-scope">
-        <rect x="348" y="38" width="72" height="154" fill="transparent"/>
-        <circle cx="384" cy="52" r="11" fill="url(#i-goldGrad)" stroke="rgba(255,255,255,.4)"/>
-        <rect x="380.5" y="61" width="7" height="34" fill="#c7d2fe"/>
-        <path d="M356 158 L356 104 Q356 78 384 78 Q412 78 412 104 L412 158 Z"
-              fill="rgba(125,211,252,.07)" stroke="rgba(165,180,252,.5)" stroke-width="1.8"/>
-        <rect x="350" y="158" width="68" height="9" rx="4.5" fill="rgba(148,163,255,.18)" stroke="rgba(165,180,252,.4)"/>
-        <circle cx="384" cy="96" r="4.5" fill="#fde68a"/>
-        <g id="i-leafL"><path d="M384 96 L375 140 Q384 146 384 140 Z" fill="url(#i-goldGrad)"/></g>
-        <g id="i-leafR"><path d="M384 96 L393 140 Q384 146 384 140 Z" fill="url(#i-goldGrad)"/></g>
-        <text x="390" y="188" text-anchor="middle" class="svg-small" font-size="15">驗電器</text>
+        <rect x="346" y="34" width="76" height="148" fill="transparent"/>
+        <path d="M352 144 L352 97 A32 32 0 0 1 416 97 L416 144 Z"
+              fill="rgba(186,230,253,.08)" stroke="rgba(186,230,253,.5)" stroke-width="1.8"/>
+        <rect x="375" y="63" width="18" height="11" rx="3" fill="#2b2f55" stroke="rgba(255,255,255,.25)"/>
+        <rect x="382.5" y="72" width="3" height="20" fill="#d97706"/>
+        <g id="i-leafL"><rect x="377.6" y="91" width="4.3" height="42" rx="2" fill="url(#i-goldGrad)"/></g>
+        <g id="i-leafR"><rect x="386.1" y="91" width="4.3" height="42" rx="2" fill="url(#i-goldGrad)"/></g>
+        <rect x="382" y="55" width="4" height="20" fill="#d97706"/>
+        <circle cx="384" cy="48" r="10.5" fill="url(#i-goldGrad)" stroke="rgba(255,255,255,.4)"/>
+        <rect x="348" y="143" width="72" height="7" rx="3.5" fill="rgba(59,64,112,.85)" stroke="rgba(255,255,255,.16)"/>
+        <g id="i-scopeDots"></g>
+        <text x="384" y="168" text-anchor="middle" class="svg-small" font-size="15" fill="#dfe6ff" font-weight="700">驗電瓶</text>
       </g>
 
       <!-- insulating stand -->
@@ -1066,9 +983,10 @@
         <rect x="38" y="150" width="12" height="278" rx="6" fill="rgba(255,255,255,.28)"/>
         <g id="i-rodSigns" font-size="30" font-weight="900" fill="#ffffff" text-anchor="middle"></g>
         <rect x="43" y="440" width="28" height="48" rx="9" fill="rgba(148,163,255,.2)" stroke="rgba(165,180,252,.45)"/>
-        <text id="i-rodLabel" x="57" y="524" text-anchor="middle" class="svg-label" font-size="20">負電棒</text>
+        <text id="i-rodLabel" x="57" y="524" text-anchor="middle" class="svg-label" font-size="20">正電棒</text>
         <text x="57" y="552" text-anchor="middle" class="svg-small" font-size="13.5">點擊可換電性</text>
       </g>
+      <g id="i-flyers"></g>
     </svg>
   </div>
 
@@ -1080,14 +998,14 @@
 
 <section class="shell-view" id="view-contact" hidden>
   <header class="shell-bar">
+    <button class="shell-icon-btn" type="button" data-back aria-label="返回主選單"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 L7.5 12 L14.5 19"/></svg></button>
     <h2>接觸起電</h2>
     <div class="shell-right">
       <div class="shell-legend" aria-label="圖例">
         <span><span class="dot p">+</span>質子</span>
         <span><span class="dot e">−</span>電子</span>
       </div>
-      <button class="shell-icon-btn" type="button" data-reset="contact" aria-label="重置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
-      <button class="shell-icon-btn" type="button" data-back aria-label="返回主選單"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 L7.5 12 L14.5 19"/></svg></button>
+            <button class="shell-icon-btn" type="button" data-reset="contact" aria-label="重置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
     </div>
   </header>
   <div class="shell-tool tool-contact">
@@ -1105,18 +1023,18 @@
     </div>
     <div class="label stand-label" id="c-standLabel">絕緣支架</div>
 
-    <div class="scope" id="c-scope" role="img" aria-label="驗電器，可拖曳">
-      <div class="knob"></div>
-      <div class="neck"></div>
-      <div class="dome">
-        <div class="plug"></div>
-        <div class="stem"></div>
-        <div class="leaf leaf-l" id="c-leafL"></div>
-        <div class="leaf leaf-r" id="c-leafR"></div>
-        <div class="pivot"></div>
+    <div class="escope" id="c-scope" role="img" aria-label="驗電瓶，可拖曳">
+      <div class="es-body">
+        <div class="es-dome"></div>
+        <div class="es-plug"></div>
+        <div class="es-rodin"></div>
+        <div class="es-foil es-foil-l"></div>
+        <div class="es-foil es-foil-r"></div>
+        <div class="es-stem"></div>
+        <div class="es-knob"></div>
+        <div class="es-base"></div>
       </div>
-      <div class="foot"></div>
-      <div class="cap">驗電器</div>
+      <div class="es-label">驗電瓶</div>
     </div>
 
     <div class="rod-wrap" id="c-rodWrap" tabindex="0" role="button"
@@ -1138,6 +1056,58 @@
 </section>
 
 <script>
+/* ── 驗電瓶統一模型（摩擦／接觸共用；感應頁 SVG 依同一邏輯）──
+   s = 影響強度 -1..1：正電體靠近 s>0，電子被吸上金屬球、金箔剩正電互斥張開；
+   負電體靠近 s<0，電子被推下金箔互斥張開、金屬球剩正電。
+   |s| 由帶電體的電量與距離決定，金箔張角 = 26°×|s| 連續變化。
+   質子固定不動（金屬球 2 顆、兩片金箔各 1 顆），電子在球與箔之間移動。 */
+function escopeSet(scopeEl, s) {
+  var es = scopeEl._es;
+  if (!es) {
+    var body = scopeEl.querySelector(".es-body");
+    function dot(cls, txt) {
+      var d = document.createElement("div");
+      d.className = "es-dot " + cls;
+      d.textContent = txt;
+      body.appendChild(d);
+      return d;
+    }
+    es = scopeEl._es = {
+      foilL: scopeEl.querySelector(".es-foil-l"),
+      foilR: scopeEl.querySelector(".es-foil-r"),
+      protons: [dot("p", "+"), dot("p", "+"), dot("p", "+"), dot("p", "+")],
+      electrons: [dot("e", "−"), dot("e", "−"), dot("e", "−"), dot("e", "−")]
+    };
+  }
+  s = Math.max(-1, Math.min(1, s));
+  var angle = 26 * Math.abs(s);
+  es.foilL.style.transform = "rotate(" + angle + "deg)";
+  es.foilR.style.transform = "rotate(" + (-angle) + "deg)";
+  var sin = Math.sin(angle * Math.PI / 180);
+  function place(el, x, y) {
+    /* 在金箔上的電荷跟著金箔一起張開（樞紐在 y=47%） */
+    if (y > 47) x += (x < 50 ? -1 : 1) * sin * (y - 47) * 1.571;
+    el.style.left = x + "%";
+    el.style.top = y + "%";
+  }
+  [[43, 7], [57, 7], [44, 59], [56, 59]].forEach(function (pt, i) {
+    place(es.protons[i], pt[0], pt[1]);
+  });
+  /* 電子：中性位置 / 正電體靠近（吸上球）/ 負電體靠近（推下箔） */
+  var E = [
+    { n: [43, 16], pos: [40, 11], neg: [44, 72] },
+    { n: [57, 16], pos: [60, 11], neg: [56, 72] },
+    { n: [44, 72], pos: [46, 3.5], neg: [44, 76] },
+    { n: [56, 72], pos: [54, 3.5], neg: [56, 76] }
+  ];
+  E.forEach(function (e, i) {
+    var t = s >= 0 ? e.pos : e.neg, k = Math.abs(s);
+    place(es.electrons[i],
+      e.n[0] + (t[0] - e.n[0]) * k,
+      e.n[1] + (t[1] - e.n[1]) * k);
+  });
+}
+
 function initFriction() {
 (function () {
   "use strict";
@@ -1162,9 +1132,6 @@ function initFriction() {
   var clothBadge = document.getElementById("f-clothBadge");
   var msg = document.getElementById("f-msg");
   var glow = document.getElementById("f-contactGlow");
-  var foilL = document.getElementById("f-foilL");
-  var foilR = document.getElementById("f-foilR");
-  var scopeBall = document.getElementById("f-scopeBall");
 
   var state = {
     material: "fur",
@@ -1174,7 +1141,11 @@ function initFriction() {
     wasTouching: false,
     chargedBeforeSwitch: false,
     justSwitched: false,
-    nearScope: null // 靠近驗電器的物件："rod" / "cloth" / null
+    nearScope: null, // 靠近驗電瓶的物件："rod" / "cloth" / null
+    /* 絕緣體電荷停留在摩擦處：記下失去的是哪幾顆電子、
+       得到的電子落在摩擦接觸面的哪個位置，不平均分散 */
+    removed: { rod: [], cloth: [] },
+    extraPos: { rod: [], cloth: [] }
   };
 
   var scopeEl = document.getElementById("f-scope");
@@ -1224,12 +1195,10 @@ function initFriction() {
   /* ── 電荷粒子槽位 ───────────────────────────────
      電中性時：質子與電子棋盤式交錯、等間距覆蓋整個物件，
      一眼看出「均勻且等量＝中性」。
-     電子的增減順序也排成任一數量都均勻分散，不擠在某一角：
-     失去電子時從各處輪流少，得到電子時在格子空隙均勻多。 */
-  function pick(list, order) {
-    return order.map(function (k) { return list[k]; });
-  }
-
+     摩擦後依絕緣體理論：電荷不能在絕緣體內自由移動，
+     失去的電子是摩擦接觸處的電子，得到的電子就停留在
+     被摩擦的那一面附近，不會平均分散到整個物件。
+     （導體才會均勻分散，見感應／接觸兩頁的金屬球。） */
   // 棒子：2 欄 × 8 列，每列一正一負、左右交錯
   var rodProtons = [], rodBaseElectrons = [];
   for (var rr = 0; rr < 8; rr++) {
@@ -1237,14 +1206,7 @@ function initFriction() {
     rodProtons.push({ x: rr % 2 ? 70 : 30, y: ry });
     rodBaseElectrons.push({ x: rr % 2 ? 30 : 70, y: ry });
   }
-  var rodExtraElectrons = [38, 62, 14, 86, 26, 74].map(function (y) {
-    return { x: 50, y: y };
-  });
-  var rodSlots = {
-    protons: rodProtons,
-    electrons: pick(rodBaseElectrons, [0, 7, 3, 5, 1, 6, 2, 4])
-      .concat(rodExtraElectrons)
-  };
+  var rodSlots = { protons: rodProtons, electrons: rodBaseElectrons };
 
   // 布料：4 欄 × 4 列棋盤交錯
   var clothProtons = [], clothBaseElectrons = [];
@@ -1254,15 +1216,7 @@ function initFriction() {
       else clothBaseElectrons.push({ x: x, y: y });
     });
   });
-  var clothExtraElectrons = [
-    { x: 50, y: 50 }, { x: 26, y: 27 }, { x: 74, y: 73 },
-    { x: 74, y: 27 }, { x: 26, y: 73 }, { x: 50, y: 27 }
-  ];
-  var clothSlots = {
-    protons: clothProtons,
-    electrons: pick(clothBaseElectrons, [0, 7, 3, 4, 6, 1, 5, 2])
-      .concat(clothExtraElectrons)
-  };
+  var clothSlots = { protons: clothProtons, electrons: clothBaseElectrons };
 
   function buildCharges(body, slots) {
     body.innerHTML = "";
@@ -1274,7 +1228,7 @@ function initFriction() {
       d.style.top = p.y + "%";
       body.appendChild(d);
     });
-    var electrons = slots.electrons.map(function (p) {
+    var base = slots.electrons.map(function (p) {
       var d = document.createElement("div");
       d.className = "charge e";
       d.textContent = "−";
@@ -1283,7 +1237,16 @@ function initFriction() {
       body.appendChild(d);
       return d;
     });
-    return electrons;
+    /* 摩擦得到的電子：位置由摩擦接觸處決定，先隱藏 */
+    var extra = [];
+    for (var i = 0; i < MAX_TRANSFER; i++) {
+      var d = document.createElement("div");
+      d.className = "charge e off";
+      d.textContent = "−";
+      body.appendChild(d);
+      extra.push(d);
+    }
+    return { base: base, extra: extra };
   }
   var rodElectrons = buildCharges(rodBody, rodSlots);
   var clothElectrons = buildCharges(clothBody, clothSlots);
@@ -1310,12 +1273,18 @@ function initFriction() {
     [["rod", rodElectrons, rodBadge, rodEl],
      ["cloth", clothElectrons, clothBadge, clothEl]].forEach(function (cfg) {
       var who = cfg[0], els = cfg[1], badge = cfg[2], el = cfg[3];
-      var count = electronCount(who);
-      els.forEach(function (d, idx) {
-        var on = idx < count;
+      els.base.forEach(function (d, idx) {
+        d.classList.toggle("off", state.removed[who].indexOf(idx) >= 0);
+      });
+      els.extra.forEach(function (d, idx) {
+        var spot = state.extraPos[who][idx];
+        if (spot) {
+          d.style.left = spot.x + "%";
+          d.style.top = spot.y + "%";
+        }
         var wasOff = d.classList.contains("off");
-        d.classList.toggle("off", !on);
-        if (on && wasOff && popWho === who) {
+        d.classList.toggle("off", !spot);
+        if (spot && wasOff && popWho === who) {
           d.classList.remove("pop");
           void d.offsetWidth;
           d.classList.add("pop");
@@ -1330,41 +1299,32 @@ function initFriction() {
     updateScope();
   }
 
-  /* ── 驗電器：棒子或布料靠近金屬球，金箔依該物件電量張開 ──
-     兩邊摩擦後都帶電，誰靠近都算；同時靠近時取影響較大者。 */
+  /* ── 驗電瓶：帶電體越靠近金屬球、金箔張得越開 ──
+     影響強度 = 電量（正負號決定電子往上吸或往下推）× 距離衰減；
+     棒子與布料摩擦後都帶電，兩者的影響相加。 */
   function rectOf(el, p) {
     return { x: p.x, y: p.y, w: el.offsetWidth, h: el.offsetHeight };
   }
-  function scopeFactor(el, p, bx, by) {
+  function scopeInfluence(el, p, net, bx, by) {
+    if (net === 0) return 0;
     var r = rectOf(el, p);
     var dx = Math.max(r.x - bx, 0, bx - (r.x + r.w));
     var dy = Math.max(r.y - by, 0, by - (r.y + r.h));
     var dist = Math.hypot(dx, dy);
-    var range = stage.clientWidth > 700 ? 160 : 95; /* 寬螢幕物件放大，感應距離跟著放大 */
-    return Math.max(0, Math.min(1, 1 - (dist - 6) / range));
+    var range = stage.clientWidth > 700 ? 380 : 260; /* 寬螢幕物件放大，感應距離跟著放大 */
+    var fall = Math.max(0, Math.min(1, 1 - dist / range));
+    return Math.sign(net) * Math.min(1, Math.abs(net) / 3) * fall;
   }
   function updateScope() {
     var sr = stage.getBoundingClientRect();
-    var br = scopeBall.getBoundingClientRect();
+    var br = scopeEl.querySelector(".es-knob").getBoundingClientRect();
     var bx = br.left - sr.left + br.width / 2;
     var by = br.top - sr.top + br.height / 2;
-    var candidates = [
-      { who: "rod", factor: scopeFactor(rodEl, pos.rod, bx, by) },
-      { who: "cloth", factor: scopeFactor(clothEl, pos.cloth, bx, by) }
-    ];
-    var angle = 0, nearWho = null, bestFactor = 0;
-    candidates.forEach(function (c) {
-      var net = Math.abs(netCharge(c.who));
-      var a = net === 0 ? 0 : Math.min(26, 6 + net * 3.4) * c.factor;
-      if (a > angle) angle = a;
-      if (c.factor > bestFactor) { bestFactor = c.factor; nearWho = c.who; }
-    });
-    /* 金箔下垂、軸在頂端：順時針旋轉下端往左、逆時針往右。
-       所以左片要順時針（正角度）、右片逆時針（負角度），
-       兩片各往外張開成 V 形，永遠不交叉。 */
-    foilL.style.transform = "rotate(" + angle + "deg)";
-    foilR.style.transform = "rotate(" + (-angle) + "deg)";
-    var near = bestFactor > 0.45 ? nearWho : null;
+    var iRod = scopeInfluence(rodEl, pos.rod, netCharge("rod"), bx, by);
+    var iCloth = scopeInfluence(clothEl, pos.cloth, netCharge("cloth"), bx, by);
+    escopeSet(scopeEl, iRod + iCloth);
+    var near = Math.max(Math.abs(iRod), Math.abs(iCloth)) > 0.18
+      ? (Math.abs(iRod) >= Math.abs(iCloth) ? "rod" : "cloth") : null;
     if (near !== state.nearScope) {
       state.nearScope = near;
       updatePrompt();
@@ -1383,7 +1343,7 @@ function initFriction() {
     } else if (state.transferred >= MAX_TRANSFER && state.touching) {
       text = "再摩擦下去，電子還會一直增加嗎？";
     } else if (state.transferred > 0 && !state.touching && state.wasTouching) {
-      text = "分別靠近驗電器，金箔有什麼變化？";
+      text = "分別靠近驗電瓶，金箔有什麼變化？";
     } else if (state.transferred > 0 && state.touching) {
       text = "電子從誰身上，跑到誰身上？";
     } else if (state.touching) {
@@ -1416,12 +1376,13 @@ function initFriction() {
   }
   function homePositions() {
     var W = stage.clientWidth, H = stage.clientHeight;
-    pos.rod.x = Math.max(10, W * 0.14);
-    pos.rod.y = (H - rodEl.offsetHeight) / 2;
-    pos.cloth.x = Math.min(W - clothEl.offsetWidth - 12, W * 0.56);
-    pos.cloth.y = Math.max(40, H * 0.13);
+    /* 預設位置照佳均圖：驗電瓶右上角、棒子左側偏下、布料右下 */
     pos.scope.x = W - scopeEl.offsetWidth - (W > 700 ? 24 : 12);
-    pos.scope.y = H - scopeEl.offsetHeight - (W > 700 ? 30 : 20);
+    pos.scope.y = W > 700 ? 14 : 10;
+    pos.rod.x = W * (W > 700 ? 0.16 : 0.15);
+    pos.rod.y = H * 0.57 - rodEl.offsetHeight / 2;
+    pos.cloth.x = W * (W > 700 ? 0.52 : 0.46);
+    pos.cloth.y = H * (W > 700 ? 0.58 : 0.60);
     clampPos("rod"); clampPos("cloth"); clampPos("scope");
     applyPos();
     syncRel();
@@ -1437,17 +1398,16 @@ function initFriction() {
     return (w > 18 && h > 28) ? { x: x, y: y, w: w, h: h } : null;
   }
 
-  function flyElectron(overlap) {
+  function flyElectron(overlap, target) {
     var donor = MATERIALS[state.material].donor;
     var cx = overlap.x + overlap.w / 2;
     var cy = overlap.y + overlap.h / 2;
     var rodC = { x: pos.rod.x + rodEl.offsetWidth / 2, y: pos.rod.y + rodEl.offsetHeight / 2 };
     var clothC = { x: pos.cloth.x + clothEl.offsetWidth / 2, y: pos.cloth.y + clothEl.offsetHeight / 2 };
     var from = donor === "cloth" ? clothC : rodC;
-    var to = donor === "cloth" ? rodC : clothC;
-    // 起訖點收在接觸面兩側，方向一眼看得出來
+    // 起點收在接觸面施主側，終點是電子停留的局部位置
     var sx = cx + (from.x - cx) * 0.55, sy = cy + (from.y - cy) * 0.35;
-    var ex = cx + (to.x - cx) * 0.55,   ey = cy + (to.y - cy) * 0.35;
+    var ex = target.x, ey = target.y;
     var d = document.createElement("div");
     d.className = "fly";
     d.textContent = "−";
@@ -1482,8 +1442,36 @@ function initFriction() {
       var target = Math.min(MAX_TRANSFER, Math.floor(state.rubDistance / RUB_PER_ELECTRON));
       while (state.transferred < target) {
         state.transferred++;
-        flyElectron(ov);
-        var receiver = MATERIALS[state.material].donor === "cloth" ? "rod" : "cloth";
+        var donor = MATERIALS[state.material].donor;
+        var receiver = donor === "cloth" ? "rod" : "cloth";
+        var cx = ov.x + ov.w / 2, cy = ov.y + ov.h / 2;
+        /* 施主失去的是離摩擦接觸處最近的那顆電子 */
+        var dEl = donor === "rod" ? rodEl : clothEl;
+        var dSlots = donor === "rod" ? rodSlots : clothSlots;
+        var best = -1, bestDist = Infinity;
+        dSlots.electrons.forEach(function (pt, idx) {
+          if (state.removed[donor].indexOf(idx) >= 0) return;
+          var px = pos[donor].x + pt.x / 100 * dEl.offsetWidth;
+          var py = pos[donor].y + pt.y / 100 * dEl.offsetHeight;
+          var dd = Math.hypot(px - cx, py - cy);
+          if (dd < bestDist) { bestDist = dd; best = idx; }
+        });
+        if (best >= 0) state.removed[donor].push(best);
+        /* 受主得到的電子停留在被摩擦的那一面附近（局部聚集） */
+        var rEl = receiver === "rod" ? rodEl : clothEl;
+        var offs = [[0,0],[16,-9],[-16,9],[13,13],[-13,-13],[0,20]];
+        var off = offs[state.extraPos[receiver].length % offs.length];
+        var spot = {
+          x: Math.max(16, Math.min(84,
+            (cx - pos[receiver].x) / rEl.offsetWidth * 100 + off[0])),
+          y: Math.max(7, Math.min(93,
+            (cy - pos[receiver].y) / rEl.offsetHeight * 100 + off[1]))
+        };
+        state.extraPos[receiver].push(spot);
+        flyElectron(ov, {
+          x: pos[receiver].x + spot.x / 100 * rEl.offsetWidth,
+          y: pos[receiver].y + spot.y / 100 * rEl.offsetHeight
+        });
         renderCharges(receiver);
       }
     }
@@ -1534,6 +1522,8 @@ function initFriction() {
 
   function resetExperiment() {
     state.transferred = 0;
+    state.removed = { rod: [], cloth: [] };
+    state.extraPos = { rod: [], cloth: [] };
     state.rubDistance = 0;
     state.touching = false;
     state.wasTouching = false;
@@ -1625,17 +1615,25 @@ function initInduction() {
   })();
 
   /* ============ physics ============
-     rod: +1 / -1.  net: -2, 0, +2 (units).
-     Grounded while rod near  -> net = -2*rod (opposite the rod).
-     Rod leaves while grounded -> net back to 0 (electrons return).
-     Unground first, then remove rod -> net stays.            */
+     預設：正電棒（滿電 4 單位）、金屬球中性（12 質子 12 電子）、未接地。
+     感應（不接觸）：電子依電棒電性與距離偏移，球淨電荷不變；
+       接地且電棒靠近 -> 球帶與電棒相反的電；先移棒（仍接地）-> 電荷流回大地；
+       先拔接地再移棒 -> 電荷被鎖住。
+     接觸（電棒碰到球）：電荷在電棒與球之間流動、重新分配——
+       負電棒的電子流入球、球帶負電、電棒電量減少；
+       正電棒吸走球的電子、球帶正電、電棒電量減少。
+       分開後球帶與電棒相同的電（和感應起電相反，學生可對照）。
+     接地時碰球：球保持中性，電棒電荷經球與大地交換，電棒放電。
+     點電棒換電性 = 換一支滿電的電棒。 */
   var S = {
-    rod:-1, rodNear:false, prox:0, gap:999,
-    grounded:false, net:0, failedOnce:false, dischargedOnce:false
+    rod:1, rodMag:4, rodMagShown:4, rodNear:false, prox:0, gap:999,
+    grounded:false, net:0, electronsShown:12,
+    touching:false, contactArmed:true, hasContacted:false, flowing:false,
+    scopeS:0, failedOnce:false, dischargedOnce:false
   };
   var CX = 275, CY = 285;   /* sphere centre in its own local coords */
 
-  /* 物件自由拖曳：電棒、金屬球＋絕緣支架＋接地（同一組）、驗電器
+  /* 物件自由拖曳：電棒、金屬球＋絕緣支架＋接地（同一組）、驗電瓶
      都可在場景內任意移動；電子依電棒與球的相對方向移動。
      金屬球的家在水平置中偏右（約 57–58%），接地符號隨球組調整，
      接地開關開口向右。寬螢幕橫式場景放大，手機維持直式。 */
@@ -1648,8 +1646,8 @@ function initInduction() {
       standLabel:"",
       wire:"M307 359 L337 435", wireW:3,
       flow:[[307,359],[337,435],[337,472],[337,532]],
-      nearGap:48, proxFar:70, proxNear:8, minGap:8,
-      unitBox:[148,150,393,622], scopeBox:[348,38,420,192]
+      nearGap:48, proxFar:70, proxNear:8, minGap:-6,
+      unitBox:[148,150,393,622], scopeBox:[346,34,424,184]
     },
     wide: {
       vb:[1080,620], rodScale:1.3, rodHome:[10,-140],
@@ -1658,8 +1656,8 @@ function initInduction() {
       standLabel:"translate(0 -12)",
       wire:"M731 430 L886 385", wireW:4.5,
       flow:[[731,430],[886,385],[886,429],[886,501]],
-      nearGap:85, proxFar:125, proxNear:14, minGap:14,
-      unitBox:[436,60,953,614], scopeBox:[905,42,1013,274]
+      nearGap:85, proxFar:125, proxNear:14, minGap:-8,
+      unitBox:[436,60,953,614], scopeBox:[902,34,1014,268]
     }
   };
   var layout = LAYOUTS.portrait;
@@ -1696,7 +1694,7 @@ function initInduction() {
       pos[1] = clampNum(pos[1], 2-box[1], layout.vb[1]-2-box[3]);
     }
   }
-  /* 電棒不可穿進金屬球（感應是靠近、不接觸）：拖哪邊就把哪邊推回 */
+  /* 電棒可以碰到金屬球（接觸轉移電荷），但不可深深穿進去：拖哪邊就把哪邊推回 */
   function resolveCollision(kind){
     if(kind === "scope") return;
     var c = sphereCenter(), q = closestOnRod(c);
@@ -1761,9 +1759,12 @@ function initInduction() {
     t.textContent = "+";
   });
 
-  /* up to 14 electrons (12 neutral, 10 net +, 14 net -) */
-  var eBase = [[-72,-38],[-30,-48],[15,-43],[61,-33],[-48,5],[-2,-2],[45,2],
-               [-69,51],[-28,48],[18,51],[64,48],[-5,84],[37,-79],[-40,-82]];
+  /* 電子槽位順序排成任一數量（9–15 顆）都均勻分散在球內：
+     導體的電荷會自己均勻分布，不擠在某一邊（對照絕緣體的局部停留）。
+     12 顆 = 中性；少於 12 = 帶正電；多於 12 = 帶負電。 */
+  var eBase = [[-72,-38],[61,-33],[-69,51],[64,48],[-2,-2],[-30,-48],
+               [-28,48],[-48,5],[-5,84],[45,2],[15,-43],[18,51],
+               [80,-14],[-80,16],[14,82],[-16,-84]];
   var electrons = eBase.map(function(p,i){
     var g = el("g",{}, $("i-electrons"));
     el("circle",{r:11.5, fill:"url(#i-rodGradNeg)", stroke:"rgba(255,255,255,.4)"}, g);
@@ -1771,6 +1772,42 @@ function initInduction() {
     t.textContent = "−";
     return { g:g, x:CX+p[0], y:CY+p[1], bx:p[0], by:p[1], phase:i*1.37 };
   });
+
+  /* 驗電瓶內部電荷點（與摩擦／接觸同一模型，座標依模組比例） */
+  var scopeDots = { protons:[], electrons:[] };
+  ["protons","electrons"].forEach(function(kind){
+    for(var i=0;i<4;i++){
+      var g = el("g",{}, $("i-scopeDots"));
+      el("circle",{r:4.2,
+        fill: kind==="protons" ? "url(#i-rodGradPos)" : "url(#i-rodGradNeg)",
+        stroke:"rgba(255,255,255,.45)","stroke-width":.8}, g);
+      var t = el("text",{y:2.4,"text-anchor":"middle","font-size":7,"font-weight":900,fill:"#fff"}, g);
+      t.textContent = kind==="protons" ? "+" : "−";
+      scopeDots[kind].push(g);
+    }
+  });
+  function scopeDotsSet(sv, angle){
+    var sin = Math.sin(angle*Math.PI/180);
+    function place(g, x, y){
+      if(y>47) x += (x<50?-1:1)*sin*(y-47)*1.571; /* 跟著金箔張開 */
+      g.setAttribute("transform",
+        "translate("+(348+x/100*72)+","+(38+y/100*113)+")");
+    }
+    [[43,7],[57,7],[44,59],[56,59]].forEach(function(pt,i){
+      place(scopeDots.protons[i], pt[0], pt[1]);
+    });
+    var E = [
+      { n:[43,16], pos:[40,11], neg:[44,72] },
+      { n:[57,16], pos:[60,11], neg:[56,72] },
+      { n:[44,72], pos:[46,3.5], neg:[44,76] },
+      { n:[56,72], pos:[54,3.5], neg:[56,76] }
+    ];
+    E.forEach(function(e,i){
+      var t = sv>=0 ? e.pos : e.neg, k = Math.abs(sv);
+      place(scopeDots.electrons[i],
+        e.n[0]+(t[0]-e.n[0])*k, e.n[1]+(t[1]-e.n[1])*k);
+    });
+  }
 
   var rodSignEls = [];
   for(var i=0;i<4;i++) rodSignEls.push(el("text",{x:57, y:198+i*68}, $("i-rodSigns")));
@@ -1802,19 +1839,30 @@ function initInduction() {
     /* net up = electrons left the sphere; net down = electrons entered */
     flowAnim = { dir: newNet>S.net ? "out" : "in", start: performance.now() };
     S.net = newNet;
+    S.electronsShown = 12 - newNet;
   }
 
   /* ============ prompt: one question, no answers ============ */
   /* \n = manual break at a semantic pause, lines kept near-equal length */
   function promptText(){
-    if(S.net!==0 && !S.rodNear)
-      return "金箔張開了！球帶的電，\n和棒子相同還是相反？";
+    if(S.touching)
+      return S.flowing ? "碰到了！電子往哪邊流？"
+                       : "碰在一起了——電子還會再流嗎？\n移開看看。";
+    if(S.net!==0 && !S.rodNear){
+      if(S.hasContacted && Math.sign(S.net)===S.rod)
+        return "分開後，球帶的電\n和棒子一樣嗎？";
+      return Math.abs(S.scopeS)>0.15
+        ? "金箔張開了！球帶的電，\n和棒子相同還是相反？"
+        : "球帶電了——把驗電瓶\n移近金屬球看看？";
+    }
     if(S.net!==0 && S.rodNear && S.grounded)
       return "電子往哪邊流？接下來\n先拔接地，還是先移棒？";
     if(S.net!==0 && S.rodNear && !S.grounded)
       return "電荷被鎖住了——\n現在移走棒子，會留下什麼？";
     if(S.rodNear)
       return "近端和遠端，\n各變成什麼電？";
+    if(S.rodMag===0)
+      return "電棒沒電了——點一下電棒，\n換一支帶電的再試。";
     if(S.grounded)
       return S.failedOnce ? "換個順序再試一次，\n會不一樣嗎？"
                           : "棒子還沒靠近，\n接地有用嗎？拖近看看。";
@@ -1827,8 +1875,14 @@ function initInduction() {
   var lastPrompt = "";
   function render(){
     $("i-rodBody").setAttribute("fill", S.rod<0 ? "url(#i-rodGradNeg)" : "url(#i-rodGradPos)");
-    $("i-rodLabel").textContent = S.rod<0 ? "負電棒" : "正電棒";
-    rodSignEls.forEach(function(t){ t.textContent = S.rod<0 ? "−" : "+"; });
+    $("i-rodBody").setAttribute("opacity", 0.45 + 0.55*S.rodMag/4);
+    $("i-rodLabel").textContent = S.rodMag===0 ? "電棒" : (S.rod<0 ? "負電棒" : "正電棒");
+    rodSignEls.forEach(function(t,i){
+      var on = i < S.rodMagShown;
+      t.textContent = S.rod<0 ? "−" : "+";
+      t.setAttribute("opacity", on ? 1 : 0);
+      if(on) t.setAttribute("y", 164 + (i+0.5)*272/Math.max(1,S.rodMagShown));
+    });
     $("i-switchBlade").setAttribute("x2", S.grounded ? 362 : 390);
     $("i-switchBlade").setAttribute("y2", S.grounded ? 435 : 440);
     $("i-groundWire").setAttribute("stroke", S.grounded ? "#fbbf24" : "#94a3d8");
@@ -1843,11 +1897,15 @@ function initInduction() {
   }
 
   /* ============ state changes ============ */
+  function inducedTarget(){
+    /* 接地＋電棒靠近：球帶與電棒相反的電，量隨電棒電量 */
+    return -S.rod * Math.round(S.rodMag/2);
+  }
   function onRodNearChanged(near){
     if(near){
       S.failedOnce = false;
-      if(S.grounded) setNet(-2*S.rod);
-    } else if(S.grounded && S.net!==0){
+      if(S.grounded && !S.touching) setNet(inducedTarget());
+    } else if(S.grounded && S.net!==0 && !S.touching){
       setNet(0);               /* electrons flow back through the wire */
       S.failedOnce = true;
     }
@@ -1857,20 +1915,114 @@ function initInduction() {
     if(on===S.grounded) return;
     S.grounded = on;
     if(on){
-      if(S.rodNear) setNet(-2*S.rod);
+      if(S.touching) drainRod();
+      else if(S.rodNear) setNet(inducedTarget());
       else if(S.net!==0){ setNet(0); S.dischargedOnce = true; }
     }
     render();
   }
   function flipRod(){
+    if(S.flowing) return;
     S.rod = -S.rod;
-    if(S.grounded && S.rodNear) setNet(-2*S.rod);
+    S.rodMag = 4; S.rodMagShown = 4;   /* 換一支滿電的電棒 */
+    if(S.touching) startContactTransfer();
+    else if(S.grounded && S.rodNear) setNet(inducedTarget());
+    render();
+  }
+
+  /* 電棒碰到金屬球：電子在接觸處流動，兩邊電量對應增減 */
+  var flowToken = 0;
+  function animateFlow(n, intoBall, depart, arrive){
+    if(n<=0){ render(); return; }
+    S.flowing = true;
+    var token = ++flowToken, done = 0;
+    var c = sphereCenter(), q = closestOnRod(c);
+    var vx = q[0]-c[0], vy = q[1]-c[1], d = Math.hypot(vx,vy);
+    if(d<0.001){
+      var r = rodRect();
+      vx = (r.x+r.w/2)-c[0]; vy = (r.y+r.h/2)-c[1];
+      d = Math.hypot(vx,vy) || 1;
+    }
+    var u = [vx/d, vy/d], perp = [-u[1], u[0]];
+    var cp = [c[0]+u[0]*layout.sphereR, c[1]+u[1]*layout.sphereR];
+    var k = wideMQ.matches ? 1.5 : 1;
+    for(var i=0;i<n;i++)(function(i){
+      var off = (i-(n-1)/2)*30*k;
+      setTimeout(function(){
+        if(token!==flowToken) return;
+        depart(); render();
+        var from = intoBall
+          ? [cp[0]+u[0]*30*k+perp[0]*off, cp[1]+u[1]*30*k+perp[1]*off]
+          : [cp[0]-u[0]*34*k+perp[0]*off, cp[1]-u[1]*34*k+perp[1]*off];
+        var to = intoBall
+          ? [cp[0]-u[0]*46*k+perp[0]*off*0.8, cp[1]-u[1]*46*k+perp[1]*off*0.8]
+          : [cp[0]+u[0]*36*k+perp[0]*off*0.8, cp[1]+u[1]*36*k+perp[1]*off*0.8];
+        var g = el("g",{}, $("i-flyers"));
+        el("circle",{r:8.5*k, fill:"url(#i-rodGradNeg)", stroke:"#e0f2fe","stroke-width":1.5}, g);
+        var t = el("text",{y:4.5*k,"text-anchor":"middle","font-size":13*k,"font-weight":900,fill:"#e0f2fe"}, g);
+        t.textContent = "−";
+        var anim = g.animate([
+          { transform:"translate("+from[0]+"px,"+from[1]+"px) scale(.8)", opacity:0 },
+          { transform:"translate("+((from[0]+to[0])/2)+"px,"+((from[1]+to[1])/2-14*k)+"px) scale(1.15)", opacity:1, offset:.5 },
+          { transform:"translate("+to[0]+"px,"+to[1]+"px) scale(.9)", opacity:.95 }
+        ], { duration:620, easing:"cubic-bezier(.35,.6,.35,1)" });
+        anim.onfinish = function(){
+          g.remove();
+          if(token!==flowToken) return;
+          arrive();
+          done++;
+          if(done===n){
+            S.flowing = false;
+            S.rodMagShown = S.rodMag;
+            S.electronsShown = 12 - S.net;
+          }
+          render();
+        };
+      }, i*150);
+    })(i);
+  }
+  function startContactTransfer(){
+    S.hasContacted = true;
+    if(S.grounded){ drainRod(); return; }
+    /* 兩邊電荷重新分配：球與電棒各分一半（總電荷守恆） */
+    var total = S.rod*S.rodMag + S.net;
+    var ballTarget = clampNum(Math.round(total/2), -4, 4);
+    var rodSigned = total - ballTarget;
+    var dNet = ballTarget - S.net;    /* 球淨電荷增加 = 電子離開球 */
+    var n = Math.abs(dNet);
+    S.net = ballTarget;
+    if(rodSigned!==0) S.rod = Math.sign(rodSigned);
+    S.rodMag = Math.abs(rodSigned);
+    if(n===0){ render(); return; }
+    var intoBall = dNet < 0;
+    animateFlow(n, intoBall,
+      function(){ if(intoBall) S.rodMagShown--; else S.electronsShown--; },
+      function(){ if(intoBall) S.electronsShown++; else S.rodMagShown--; });
+    render();
+  }
+  function drainRod(){
+    /* 接地時碰球：球保持中性，電棒電荷經球與大地交換，電棒放電 */
+    S.hasContacted = true;
+    if(S.net!==0) setNet(0);
+    var n = S.rodMag;
+    if(n===0){ render(); return; }
+    S.rodMag = 0;
+    var intoBall = S.rod < 0;  /* 負電棒：電子入球再入地；正電棒：電子由地經球入棒 */
+    flowAnim = { dir: intoBall ? "out" : "in", start: performance.now() };
+    animateFlow(n, intoBall,
+      function(){ if(intoBall) S.rodMagShown--; },
+      function(){ if(!intoBall) S.rodMagShown--; });
     render();
   }
   function reset(){
+    flowToken++;
+    $("i-flyers").innerHTML = "";
     rodPos = layout.rodHome.slice();
     unitPos = [0,0]; scopePos = [0,0];
-    S.grounded = false; S.net = 0;
+    S.rod = 1; S.rodMag = 4; S.rodMagShown = 4;
+    S.grounded = false; S.net = 0; S.electronsShown = 12;
+    S.touching = false; S.contactArmed = true;
+    S.hasContacted = false; S.flowing = false; S.scopeS = 0;
     S.failedOnce = false; S.dischargedOnce = false;
     flowAnim = null;
     flowDots.forEach(function(d){ d.setAttribute("opacity",0); });
@@ -1912,7 +2064,7 @@ function initInduction() {
     if(e.key==="Enter" || e.key===" "){ e.preventDefault(); setGrounded(!S.grounded); }
   });
 
-  /* 自由拖曳：電棒（點一下換電性）、金屬球組（接地開關點一下切換）、驗電器 */
+  /* 自由拖曳：電棒（點一下換電性）、金屬球組（接地開關點一下切換）、驗電瓶 */
   var scene = $("i-scene"), rodGroup = $("i-rodGroup");
   var fieldPaths = Array.prototype.slice.call(
     document.querySelectorAll("#i-fieldLines path"));
@@ -1999,20 +2151,28 @@ function initInduction() {
       var mx = (sx+ex)/2+px*off*0.18, my = (sy+ey)/2+py*off*0.18;
       path.setAttribute("d", "M"+sx+" "+sy+" Q "+mx+" "+my+" "+ex+" "+ey);
     });
-    $("i-fieldLines").setAttribute("opacity", S.prox*0.85);
+    $("i-fieldLines").setAttribute("opacity", S.prox*0.85*(S.rodMag/4));
 
     var nearNow = gap <= layout.nearGap;
     if(nearNow !== S.rodNear){ S.rodNear = nearNow; onRodNearChanged(nearNow); }
+    /* 電棒碰到金屬球 -> 電荷流動轉移；分開夠遠才重新武裝 */
+    if(gap <= 0 && !S.touching){
+      S.touching = true;
+      if(S.contactArmed){ S.contactArmed = false; startContactTransfer(); }
+    } else if(gap > 6 && S.touching){
+      S.touching = false;
+    }
+    if(gap > (wideMQ.matches ? 34 : 26)) S.contactArmed = true;
     render();  /* prompt follows the drag; cheap, text only changes when needed */
 
     /* electrons: count from net, shift from rod proximity & sign */
-    var eCount = 12 - S.net;
+    var eCount = S.electronsShown;
     /* 電子沿電棒→球的方向相對移動：負電棒推開、正電棒吸引，
        電棒在球的哪一側，電子就往相對方向跑 */
     var rrect = rodRect();
     var rvx = c[0]-(rrect.x+rrect.w/2), rvy = c[1]-(rrect.y+rrect.h/2);
     var rl = Math.hypot(rvx, rvy) || 1;
-    var shiftMag = S.prox * 46 * (S.rod<0 ? 1 : -1);
+    var shiftMag = S.prox * 46 * (S.rod<0 ? 1 : -1) * (S.rodMag/4);
     var shx = rvx/rl*shiftMag, shy = rvy/rl*shiftMag;
     electrons.forEach(function(e,i){
       var visible = i < eCount;
@@ -2042,12 +2202,27 @@ function initInduction() {
       });
     }
 
-    /* electroscope leaves follow the net charge; in SVG coordinates,
-       a positive rotation swings a downward leaf to the left */
-    var target = S.net!==0 ? 25 : 0;
-    leafAngle += (target-leafAngle)*(reduced?1:0.08);
-    $("i-leafL").setAttribute("transform","rotate("+leafAngle+" 384 96)");
-    $("i-leafR").setAttribute("transform","rotate("+(-leafAngle)+" 384 96)");
+    /* 驗電瓶：電棒與金屬球誰帶電、離驗電瓶頂端多近，金箔就張多開；
+       瓶內電子被正電體吸上金屬球、被負電體推下金箔。
+       SVG 座標中正角度旋轉讓下垂的金箔往左張。 */
+    var scT = layout.scopeT;
+    var kx = scT[0] + scopePos[0] + 384*scT[2];
+    var ky = scT[1] + scopePos[1] + 48*scT[2];
+    var range = wideMQ.matches ? 430 : 260;
+    function fall(dist){
+      return Math.max(0, Math.min(1, 1 - Math.max(0,dist)/range));
+    }
+    var rq = closestOnRod([kx,ky]);
+    var sRod = S.rod * Math.min(1, S.rodMag/4) *
+      fall(Math.hypot(kx-rq[0], ky-rq[1]));
+    var sBall = Math.sign(S.net) * Math.min(1, Math.abs(S.net)/2) *
+      fall(Math.hypot(kx-c[0], ky-c[1]) - layout.sphereR);
+    var sTarget = Math.max(-1, Math.min(1, sRod + sBall));
+    S.scopeS += (sTarget - S.scopeS) * (reduced ? 1 : 0.12);
+    leafAngle = 26 * Math.abs(S.scopeS);
+    $("i-leafL").setAttribute("transform","rotate("+leafAngle+" 384 91)");
+    $("i-leafR").setAttribute("transform","rotate("+(-leafAngle)+" 384 91)");
+    scopeDotsSet(S.scopeS, leafAngle);
 
     requestAnimationFrame(frame);
   }
@@ -2099,8 +2274,6 @@ function initContact() {
   var rodName = document.getElementById("c-rodName");
   var prompt  = document.getElementById("c-prompt");
   var spark   = document.getElementById("c-spark");
-  var leafL   = document.getElementById("c-leafL");
-  var leafR   = document.getElementById("c-leafR");
 
   /* stars */
   var stars = document.getElementById("c-stars");
@@ -2279,16 +2452,33 @@ function initContact() {
     sphere.classList.toggle("net-neg", netShown < 0);
     sphere.classList.toggle("net-pos", netShown > 0);
 
-    /* uncharged: leaves hang parallel; charged: symmetric V, max ~26° each */
-    var angle = netShown === 0 ? 2
-      : Math.min(26, 8 + Math.abs(netShown) * 4.5);
-    /* clockwise swings the left leaf's foot left, counter-clockwise the right's */
-    leafL.style.transform = "rotate(" + angle + "deg)";
-    leafR.style.transform = "rotate(" + (-angle) + "deg)";
+    updateScope();
 
     stage.dataset.rodCharge = String(rodCharge);
     stage.dataset.sphereNet = String(sphereNet);
     stage.dataset.contact = String(inContact);
+  }
+
+  /* 驗電瓶影響：電棒與金屬球誰帶電、離金屬球（驗電瓶頂端）多近，
+     金箔就張多開，瓶內電子往上吸或往下推（見 escopeSet） */
+  function updateScope() {
+    var sr = stage.getBoundingClientRect();
+    var br = scopeEl.querySelector(".es-knob").getBoundingClientRect();
+    var bx = br.left - sr.left + br.width / 2;
+    var by = br.top - sr.top + br.height / 2;
+    var range = 360 * wideK();
+    function fall(dist) {
+      return Math.max(0, Math.min(1, 1 - Math.max(0, dist) / range));
+    }
+    var r = rodRect();
+    var rdx = Math.max(r.x - bx, 0, bx - (r.x + r.w));
+    var rdy = Math.max(r.y - by, 0, by - (r.y + r.h));
+    var sRod = Math.sign(rodCharge) *
+      Math.min(1, Math.abs(rodCharge) / ROD_FULL) * fall(Math.hypot(rdx, rdy));
+    var ballDist = Math.hypot(bx - spherePos.x, by - spherePos.y) - sphereR();
+    var sBall = Math.sign(sphereNet) *
+      Math.min(1, Math.abs(sphereNet) / 4) * fall(ballDist);
+    escopeSet(scopeEl, sRod + sBall);
   }
 
   /* ---------- charge transfer on contact ---------- */
@@ -2445,6 +2635,7 @@ function initContact() {
       scopeOff = { x: drag.scope.x + dx, y: drag.scope.y + dy };
       clampScope();
       placeAll();
+      renderElectrons();
     }
   });
   function endDrag(e, allowTap) {
@@ -2493,15 +2684,15 @@ function initContact() {
     contactArmed = true;
     hasContacted = false;
     hasMoved = false;
-    /* 金屬球＋絕緣支架水平置中偏右；電棒從左側出發 */
+    /* 預設位置照佳均圖：驗電瓶右上角、金屬球水平置中偏右偏下、電棒左側 */
     spherePos = { x: stage.clientWidth * 0.57,
-                  y: stage.clientHeight * (stage.clientWidth > 700 ? 0.47 : 0.45) };
+                  y: stage.clientHeight * (stage.clientWidth > 700 ? 0.48 : 0.55) };
     scopeOff = { x: 0, y: 0 };
     var contactLeft = spherePos.x - sphereR() - rodWrap.offsetWidth + 5;
     rodPos = {
       x: stage.clientWidth > 700
         ? Math.max(28, contactLeft * 0.16)
-        : Math.max(10, contactLeft - 165),
+        : Math.max(10, spherePos.x - sphereR() - rodWrap.offsetWidth - 38),
       y: spherePos.y - rodWrap.offsetHeight / 2
     };
     clampSphere();
