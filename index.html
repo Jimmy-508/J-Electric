@@ -2767,16 +2767,20 @@ function initInduction() {
     var scT = layout.scopeT;
     var kx = scT[0] + scopePos[0] + 384*scT[2];
     var ky = scT[1] + scopePos[1] + 48*scT[2];
-    /* 靜電感應隨距離快速衰減：平方衰減＋縮短作用距離，
-       金屬球停在預設位置帶電，也不會遠距影響右下角的驗電瓶 */
-    var range = wideMQ.matches ? 260 : 170;
+    /* 感應範圍對齊摩擦起電頁：平方衰減，作用距離約當摩擦頁的
+       150px（手機）／170px（寬螢幕）換算成 SVG 單位再略放大；
+       滿格基準也比照摩擦頁——本頁典型帶電量（電棒接觸後剩 2、
+       金屬球感應／接觸後 ±2）即為滿格，不必貼到金屬球才張開。
+       金屬球停在預設位置帶電時，邊緣距離仍在作用範圍外緣，
+       不會遠距影響右下角的驗電瓶 */
+    var range = wideMQ.matches ? 290 : 190;
     function fall(dist){
       return Math.pow(Math.max(0, Math.min(1, 1 - Math.max(0,dist)/range)), 2);
     }
     var rq = closestOnRod([kx,ky]);
-    var sRod = S.rod * Math.min(1, S.rodMag/4) *
+    var sRod = S.rod * Math.min(1, S.rodMag/2) *
       fall(Math.hypot(kx-rq[0], ky-rq[1]));
-    var sBall = Math.sign(S.net) * Math.min(1, Math.abs(S.net)/3) *
+    var sBall = Math.sign(S.net) * Math.min(1, Math.abs(S.net)/2) *
       fall(Math.hypot(kx-c[0], ky-c[1]) - layout.sphereR);
     var sTarget = Math.max(-1, Math.min(1, sRod + sBall));
     S.scopeS += (sTarget - S.scopeS) * (reduced ? 1 : 0.12);
@@ -3033,10 +3037,12 @@ function initContact() {
     var br = scopeEl.querySelector(".es-knob").getBoundingClientRect();
     var bx = br.left - sr.left + br.width / 2;
     var by = br.top - sr.top + br.height / 2;
-    /* 靜電感應隨距離快速衰減：平方衰減＋縮短作用距離，
-       金屬球在預設位置帶電後，不會遠距影響右下角的驗電瓶；
-       把帶電體移近驗電瓶頂端，金箔才明顯張開 */
-    var range = Math.min(240, 120 * wideK());
+    /* 感應範圍對齊摩擦起電頁：平方衰減，手機作用距離 150px
+       與摩擦頁相同，寬螢幕隨物件放大（上限 300px）；滿格基準
+       也比照摩擦頁——接觸後電棒與金屬球各 ±4 即為滿格，
+       不必貼到驗電瓶頂端金箔才張開。金屬球在預設位置帶電後，
+       邊緣距離仍在作用範圍外緣，不會遠距影響右下角的驗電瓶 */
+    var range = Math.min(300, 150 * wideK());
     function fall(dist) {
       return Math.pow(Math.max(0, Math.min(1, 1 - Math.max(0, dist) / range)), 2);
     }
@@ -3044,10 +3050,10 @@ function initContact() {
     var rdx = Math.max(r.x - bx, 0, bx - (r.x + r.w));
     var rdy = Math.max(r.y - by, 0, by - (r.y + r.h));
     var sRod = Math.sign(rodCharge) *
-      Math.min(1, Math.abs(rodCharge) / ROD_FULL) * fall(Math.hypot(rdx, rdy));
+      Math.min(1, Math.abs(rodCharge) / (ROD_FULL / 2)) * fall(Math.hypot(rdx, rdy));
     var ballDist = Math.hypot(bx - spherePos.x, by - spherePos.y) - sphereR();
     var sBall = Math.sign(sphereNet) *
-      Math.min(1, Math.abs(sphereNet) / 7) * fall(ballDist);
+      Math.min(1, Math.abs(sphereNet) / (ROD_FULL / 2)) * fall(ballDist);
     escopeSet(scopeEl, sRod + sBall);
   }
 
