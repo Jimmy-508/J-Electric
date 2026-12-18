@@ -1470,7 +1470,7 @@
     <div class="spark" id="c-spark"></div>
   </div>
 
-  <div class="prompt" id="c-prompt" aria-live="polite">把棒子拖向金屬球，看看電子怎麼動？</div>
+  <div class="prompt" id="c-prompt" aria-live="polite">把電棒拖向金屬球，看看電子怎麼動？</div>
 </div>
   </div>
 </section>
@@ -2077,7 +2077,8 @@ function initInduction() {
       wire:"M307 403 L337 479", wireW:3,
       flow:[[307,403],[337,479],[337,516],[337,576]],
       nearGap:48, proxFar:70, proxNear:8, minGap:-6,
-      unitBox:[148,194,393,666], scopeBox:[346,34,424,184]
+      unitBox:[148,194,393,666], scopeBox:[346,34,424,184],
+      pairCenter:216, scopeMargin:4
     },
     wide: {
       /* 寬螢幕原本已貼近底部對話框，同步微下移 4 單位（標籤不裁切） */
@@ -2088,7 +2089,8 @@ function initInduction() {
       wire:"M731 434 L886 389", wireW:4.5,
       flow:[[731,434],[886,389],[886,433],[886,505]],
       nearGap:85, proxFar:125, proxNear:14, minGap:-8,
-      unitBox:[436,64,953,618], scopeBox:[902,34,1014,268]
+      unitBox:[436,64,953,618], scopeBox:[902,34,1014,268],
+      pairCenter:481, scopeMargin:10
     }
   };
   var layout = LAYOUTS.portrait;
@@ -2155,11 +2157,58 @@ function initInduction() {
       "translate("+unitPos[0]+" "+unitPos[1]+")");
     $("i-scope").setAttribute("transform", tr(layout.scopeT, scopePos));
   }
+  /* 互動區跟接觸起電一樣吃滿整個舞台：viewBox 長寬比跟著舞台走，
+     不再有固定比例留下的隱形框（寬螢幕兩側、手機上下）。
+     舞台比基準場景寬 -> 場景向左右展開，電棒＋金屬球組置中；
+     舞台比基準場景高 -> 向上下展開，物件組貼近底部對話框。
+     驗電瓶比照接觸起電貼右上角。物件大小不變，只多出可拖曳的空間。 */
   function applyLayout() {
-    layout = wideMQ.matches ? LAYOUTS.wide : LAYOUTS.portrait;
+    var stageEl = $("i-scene").parentElement;
+    var sw = stageEl.clientWidth, sh = stageEl.clientHeight;
+    if(sw < 50 || sh < 50) return; /* hidden view: keep state */
+    var base = wideMQ.matches ? LAYOUTS.wide : LAYOUTS.portrait;
+    var aspect = sw / sh;
+    var vbW = Math.max(base.vb[0], base.vb[1] * aspect);
+    var vbH = vbW / aspect;
+    var xOff = vbW / 2 - base.pairCenter;      /* 電棒＋金屬球組水平置中 */
+    var yOff = vbH - base.vb[1];               /* 物件組貼近底部對話框 */
+    var scopeDx = (vbW - base.scopeMargin) - base.scopeBox[2];
+    var scopeDy = 4 - base.scopeBox[1];        /* 驗電瓶貼右上角（同接觸起電） */
+    function shT(t, dx, dy){ return [t[0]+dx, t[1]+dy, t[2]]; }
+    function shBox(b, dx, dy){ return [b[0]+dx, b[1]+dy, b[2]+dx, b[3]+dy]; }
+    var keep = layout && layout._ready
+      ? { rod:[rodPos[0]-layout.rodHome[0], rodPos[1]-layout.rodHome[1]],
+          unit:unitPos.slice(), scope:scopePos.slice() }
+      : null;
+    layout = {
+      vb:[vbW, vbH], rodScale:base.rodScale,
+      rodHome:[base.rodHome[0]+xOff, base.rodHome[1]+yOff],
+      sphereC:[base.sphereC[0]+xOff, base.sphereC[1]+yOff],
+      sphereR:base.sphereR,
+      sphereT:shT(base.sphereT, xOff, yOff),
+      standT:shT(base.standT, xOff, yOff),
+      groundT:shT(base.groundT, xOff, yOff),
+      scopeT:shT(base.scopeT, scopeDx, scopeDy),
+      standLabel:base.standLabel,
+      flow:base.flow.map(function(pt){ return [pt[0]+xOff, pt[1]+yOff]; }),
+      wireW:base.wireW,
+      nearGap:base.nearGap, proxFar:base.proxFar,
+      proxNear:base.proxNear, minGap:base.minGap,
+      unitBox:shBox(base.unitBox, xOff, yOff),
+      scopeBox:shBox(base.scopeBox, scopeDx, scopeDy),
+      _ready:true
+    };
+    layout.wire = "M"+layout.flow[0][0]+" "+layout.flow[0][1]+
+                  " L"+layout.flow[1][0]+" "+layout.flow[1][1];
     flowPath = layout.flow;
-    rodPos = layout.rodHome.slice();
-    unitPos = [0,0]; scopePos = [0,0];
+    if(keep){
+      rodPos = [layout.rodHome[0]+keep.rod[0], layout.rodHome[1]+keep.rod[1]];
+      unitPos = keep.unit; scopePos = keep.scope;
+      clampKind("rod"); clampKind("unit"); clampKind("scope");
+    } else {
+      rodPos = layout.rodHome.slice();
+      unitPos = [0,0]; scopePos = [0,0];
+    }
     $("i-scene").setAttribute("viewBox", "0 0 "+layout.vb[0]+" "+layout.vb[1]);
     var sl = $("i-standLabel");
     if(layout.standLabel) sl.setAttribute("transform", layout.standLabel);
@@ -2291,22 +2340,22 @@ function initInduction() {
                        : "碰在一起了——電子還會再流嗎？\n移開看看。";
     if(S.net!==0 && !S.rodNear){
       if(S.hasContacted && Math.sign(S.net)===S.rod)
-        return "分開後，球帶的電\n和棒子一樣嗎？";
+        return "分開後，球帶的電\n和電棒一樣嗎？";
       return Math.abs(S.scopeS)>0.15
-        ? "金箔張開了！球帶的電，\n和棒子相同還是相反？"
+        ? "金箔張開了！球帶的電，\n和電棒相同還是相反？"
         : "球帶電了——把驗電瓶\n移近金屬球看看？";
     }
     if(S.net!==0 && S.rodNear && S.grounded)
-      return "電子往哪邊流？接下來\n先拔接地，還是先移棒？";
+      return "電子往哪邊流？接下來\n先拔接地，還是先移電棒？";
     if(S.net!==0 && S.rodNear && !S.grounded)
-      return "電荷被鎖住了——\n現在移走棒子，會留下什麼？";
+      return "電荷被鎖住了——\n現在移走電棒，會留下什麼？";
     if(S.rodNear)
       return "近端和遠端，\n各變成什麼電？";
     if(S.rodMag===0)
       return "電棒沒電了——點一下電棒，\n換一支帶電的再試。";
     if(S.grounded)
       return S.failedOnce ? "換個順序再試一次，\n會不一樣嗎？"
-                          : "棒子還沒靠近，\n接地有用嗎？拖近看看。";
+                          : "電棒還沒靠近，\n接地有用嗎？拖近看看。";
     if(S.dischargedOnce && S.prox<0.1)
       return "接地就放電了。再試一次，\n這次順序怎麼排？";
     if(S.prox>0.15)
@@ -2669,6 +2718,7 @@ function initInduction() {
   }
   applyLayout();
   if (wideMQ.addEventListener) wideMQ.addEventListener("change", applyLayout);
+  window.addEventListener("resize", applyLayout);
   render();
   requestAnimationFrame(frame);
 })();
@@ -2762,12 +2812,12 @@ function initContact() {
   var phase, hasMoved;
 
   var PROMPTS = {
-    start:     "把棒子拖向金屬球，看看電子怎麼動？",
+    start:     "把電棒拖向金屬球，看看電子怎麼動？",
     near:      "還沒碰到，電子有跑過去嗎？",
     flow:      "碰到的瞬間，電子往哪邊流？",
-    hold:      "現在把棒子移開，球會留下什麼？",
+    hold:      "現在把電棒移開，球會留下什麼？",
     noflow:    "再碰一次，電子還會流嗎？",
-    separated: "分開後，球帶的電跟棒子一樣嗎？",
+    separated: "分開後，球帶的電跟電棒一樣嗎？",
     away:      "移開了，球還帶電嗎？",
     toPos:     "換成正電棒，碰到後電子往哪流？",
     toNeg:     "換成負電棒，碰到後電子往哪流？"
@@ -3129,15 +3179,16 @@ function initContact() {
     hasContacted = false;
     hasMoved = false;
     /* 預設位置：驗電瓶右上角；電棒與金屬球下移靠近底部對話框，
-       兩者間距再拉開一點（球略右移，電棒不貼左邊界） */
-    spherePos = { x: stage.clientWidth * 0.63,
-                  y: stage.clientHeight * (stage.clientWidth > 700 ? 0.50 : 0.60) };
+       兩者保持一段距離、整體置中，誰都不靠邊緣 */
+    var wide = stage.clientWidth > 700;
+    var gapHome = wide ? Math.max(64, sphereR() * 0.42) : 40;
+    var pairW = rodWrap.offsetWidth + gapHome + sphereR() * 2;
+    var pairLeft = Math.max(8, (stage.clientWidth - pairW) / 2);
+    spherePos = { x: pairLeft + rodWrap.offsetWidth + gapHome + sphereR(),
+                  y: stage.clientHeight * (wide ? 0.50 : 0.60) };
     scopeOff = { x: 0, y: 0 };
-    var contactLeft = spherePos.x - sphereR() - rodWrap.offsetWidth + 5;
     rodPos = {
-      x: stage.clientWidth > 700
-        ? Math.max(28, contactLeft * 0.10)
-        : Math.max(8, spherePos.x - sphereR() - rodWrap.offsetWidth - 56),
+      x: pairLeft,
       y: spherePos.y - rodWrap.offsetHeight / 2
     };
     clampSphere();
